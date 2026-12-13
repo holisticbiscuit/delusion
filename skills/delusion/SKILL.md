@@ -62,8 +62,8 @@ check you will build. Never invent a number you cannot measure.
 - Start immediately. Do not ask for confirmation.
 - Fix the benchmark input, method and correctness check before the baseline,
   and never change them afterwards to make a number look better.
-- If no tests cover the behaviour you are changing, first write one that pins
-  the current output, so speed is never bought by breaking correctness.
+- If you are changing existing behaviour and no tests cover it, first write one
+  that pins the current output, so speed is never bought by breaking correctness.
 - Measure the baseline before the first change. Measure again after every
   significant change. With no metric, build the cheapest real check first: a
   benchmark script, a test, a size or lint count, or a pass/fail checklist.
@@ -80,8 +80,8 @@ The target is delusional. These rules are not, and nothing in this skill
 overrides them:
 
 - constraints the user stated
-- existing tests keep passing (tests already failing before you started: say
-  so, do not count them against you, do not hide them)
+- existing tests keep passing (tests already failing before you started: do
+  not fix them unless asked, and list them under Gap + next in the report)
 - public interfaces keep working
 - no destructive or irreversible operations on data, files or git without
   asking first
@@ -94,7 +94,8 @@ Stop only when:
 
 - the target is hit, or
 - there is a proven wall: 3 attempts in a row with no measurable gain (under
-  5%, or within run-to-run noise, counts as no gain), plus a
+  5% better than the previous best, or within run-to-run noise, counts as no
+  gain), plus a
   written reason the wall is real (a physical limit, an I/O bound, a hard limit
   from section 5).
 
