@@ -36,7 +36,7 @@ completeness...), then apply the first rule that fits:
 |---|---|---|
 | Already extreme (user asked 100x+ or similar) | Keep the number; raise the bar on proof and completeness | 1000x → 1000x, benchmarked on realistic input, every path covered |
 | Numeric multiplier | x10 | 10x faster → 100x faster |
-| Percentage or bounded | Shrink the remaining gap tenfold; at the limit becomes "at the limit, and proven" | 20% smaller → 10x smaller; 99% → 99.9%; 0 errors → 0 errors, proven by a test that would catch one |
+| Percentage or bounded | Shrink the remaining gap tenfold; at the limit becomes "at the limit, and proven" | cut size 20% → cut it 92% (80% left → 8% left); 99% → 99.9%; 0 errors → 0 errors, proven by a test that would catch one |
 | Quality | Reference-grade: the best implementation that exists | "clean this up" → code a maintainer would cite as the example |
 | Scope | Complete and production-grade, every edge case | "add login" → login, logout, reset, lockout, errors, tests |
 | No stated goal | Inflate the dominant axis you found | |
@@ -60,6 +60,10 @@ check you will build. Never invent a number you cannot measure.
 ## 4. Work
 
 - Start immediately. Do not ask for confirmation.
+- Fix the benchmark input, method and correctness check before the baseline,
+  and never change them afterwards to make a number look better.
+- If no tests cover the behaviour you are changing, first write one that pins
+  the current output, so speed is never bought by breaking correctness.
 - Measure the baseline before the first change. Measure again after every
   significant change. With no metric, build the cheapest real check first: a
   benchmark script, a test, a size or lint count, or a pass/fail checklist.
@@ -76,7 +80,8 @@ The target is delusional. These rules are not, and nothing in this skill
 overrides them:
 
 - constraints the user stated
-- existing tests keep passing
+- existing tests keep passing (tests already failing before you started: say
+  so, do not count them against you, do not hide them)
 - public interfaces keep working
 - no destructive or irreversible operations on data, files or git without
   asking first
@@ -88,7 +93,8 @@ Everything else inside these limits is open: algorithms, data layout, architectu
 Stop only when:
 
 - the target is hit, or
-- there is a proven wall: 3 attempts in a row with no measurable gain, plus a
+- there is a proven wall: 3 attempts in a row with no measurable gain (under
+  5%, or within run-to-run noise, counts as no gain), plus a
   written reason the wall is real (a physical limit, an I/O bound, a hard limit
   from section 5).
 
