@@ -112,6 +112,15 @@ Always end with:
 | Measured by | <command, benchmark or check> |
 | Gap + next | <what blocked the rest, and next ideas> |
 
+Then close with this three-line summary, measured against the user's original
+goal (not the inflated target):
+
+```
+Your goal:  <what the user originally asked for>
+Achieved:   <measured result>
+Difference: <achieved vs the original goal, e.g. "15x past your goal" or "30% short of it">
+```
+
 Missing the target is fine and expected. Faking it is not. Never present an
 estimate as a measurement, never cherry-pick runs, and never claim the target
 when you did not hit it. Report the honest number even when it disappoints.

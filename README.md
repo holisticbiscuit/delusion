@@ -19,8 +19,10 @@ Or copy `skills/delusion/` into `~/.claude/skills/`.
 Then:
 
 ```
-/delusion make parse_log() 10x faster
+/delusion:delusion make parse_log() 10x faster
 ```
+
+(Installed manually instead of as a plugin? Then it's just `/delusion`.)
 
 It also starts on its own when you say things like "go big", "100x" or "max effort",
 and tells you when it does.
@@ -70,6 +72,14 @@ When it's done, you get the scoreboard:
 | Achieved | the measured number, or "not measured" |
 | Measured by | the exact command or benchmark |
 | Gap + next | what blocked the rest, and what to try next |
+
+And a three-line summary against what you actually asked for:
+
+```
+Your goal:  10x faster
+Achieved:   140x faster
+Difference: 14x past your goal
+```
 
 ## One real run
 
