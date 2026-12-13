@@ -95,9 +95,8 @@ Stop only when:
 - the target is hit, or
 - there is a proven wall: 3 attempts in a row with no measurable gain (under
   5% better than the previous best, or within run-to-run noise, counts as no
-  gain), plus a
-  written reason the wall is real (a physical limit, an I/O bound, a hard limit
-  from section 5).
+  gain), plus a written reason the wall is real (a physical limit, an I/O
+  bound, a hard limit from section 5).
 
 "Already much better", "good enough" and "diminishing returns" are not reasons
 to stop on their own.
