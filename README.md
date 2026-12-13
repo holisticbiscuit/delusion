@@ -89,6 +89,21 @@ Asked for 10x on a slow `dedupe()`. `/delusion` aimed at 100x and didn't stop
 at the first win. It landed at about 1,500x, with tests passing and output identical
 to the old version.
 
+## One prompt, ten functions
+
+![One prompt, nine functions](assets/results.png)
+
+Ten deliberately slow Python functions, one prompt: *"i want it to be as fast as possible"*.
+`/delusion` set the bar at 100x per function. Nine cleared it, from 101x to 29,394x,
+with every output checked against the original code.
+
+The tenth, `flatten()`, reached 6x. The skill measured why: just reading the type of each
+of its 59,049 elements costs more than the whole 100x budget, so CPython tops out near 27x.
+It reported that instead of hiding it.
+
+Reproduce it: [`examples/speed`](examples/speed) (`python bench.py`, `python test_equiv.py`).
+`funcs.py` is the optimized code, `reference.py` the original.
+
 ## Why it works
 
 - **The goal sets where Claude stops.** Stopping happens when the result feels

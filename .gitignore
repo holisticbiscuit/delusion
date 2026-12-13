@@ -1,3 +1,6 @@
 .prototypes/
 graphify-out/
 docs/
+demo/
+examples/speed/*.json
+__pycache__/
