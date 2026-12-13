@@ -1,5 +1,6 @@
 // Validates the repo: manifests parse, skill frontmatter and required sections exist.
 import { readFileSync, existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url))) // run from any cwd
@@ -29,6 +30,10 @@ if (existsSync(skillPath)) {
   need(/3 attempts in a row/.test(s), 'stop rule count missing')
 }
 for (const f of ['README.md', 'LICENSE', 'assets/cover.png']) need(existsSync(f), `${f} missing`)
+
+// every non-Claude adapter must be regenerated from SKILL.md + plugin.json
+try { execFileSync(process.execPath, ['scripts/build-adapters.mjs', '--check'], { stdio: 'pipe' }) }
+catch (e) { fail.push(String(e.stderr || e.message).trim()) }
 
 if (fail.length) { console.error(fail.map(f => `FAIL ${f}`).join('\n')); process.exit(1) }
 console.log('OK')

@@ -1,0 +1,36 @@
+{
+  "name": "delusion",
+  "version": "1.2.0",
+  "description": "Inflates your goal into an absurd, measurable target, works until it gets there or proves a real wall, and reports honestly.",
+  "author": {
+    "name": "Oliver Raiss",
+    "url": "https://github.com/holisticbiscuit"
+  },
+  "homepage": "https://github.com/holisticbiscuit/delusion",
+  "repository": "https://github.com/holisticbiscuit/delusion",
+  "license": "MIT",
+  "keywords": [
+    "prompting",
+    "performance",
+    "ambition",
+    "productivity"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Delusion",
+    "shortDescription": "Ask for 10x. Land 100x.",
+    "longDescription": "Inflates your goal into an absurd, measurable target, works until it gets there or proves a real wall, and reports honestly.",
+    "developerName": "Oliver Raiss",
+    "category": "Productivity",
+    "capabilities": [
+      "Instructions"
+    ],
+    "websiteURL": "https://github.com/holisticbiscuit/delusion",
+    "defaultPrompt": [
+      "Make this function 10x faster.",
+      "Go big on this task.",
+      "Make this as good as possible."
+    ],
+    "brandColor": "#0C0C0C"
+  }
+}

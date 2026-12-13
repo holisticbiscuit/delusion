@@ -1,0 +1,16 @@
+{
+  "name": "delusion",
+  "description": "Ask for 10x. Land 100x.",
+  "owner": {
+    "name": "Oliver Raiss",
+    "url": "https://github.com/holisticbiscuit"
+  },
+  "plugins": [
+    {
+      "name": "delusion",
+      "description": "Inflates your goal into an absurd, measurable target, works until it gets there or proves a real wall, and reports honestly.",
+      "source": "./skills",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "delusion",
+  "interface": {
+    "displayName": "Delusion"
+  },
+  "plugins": [
+    {
+      "name": "delusion",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/holisticbiscuit/delusion.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

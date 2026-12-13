@@ -9,12 +9,23 @@ works until it gets there, and then tells you honestly what it actually achieved
 
 ## Install
 
+**Claude Code**
+
 ```
 /plugin marketplace add holisticbiscuit/delusion
 /plugin install delusion@delusion
 ```
 
-Or copy `skills/delusion/` into `~/.claude/skills/`.
+**Codex**
+
+```
+codex plugin marketplace add holisticbiscuit/delusion
+codex plugin add delusion@delusion
+```
+
+**Any other agent:** Copilot CLI, Gemini CLI, Cursor, Windsurf, Cline, Devin, Grok,
+Kimi, Qoder, OpenCode, Goose, Kiro and anything that reads `AGENTS.md`:
+see [INSTALL.md](INSTALL.md). Or `npx skills add holisticbiscuit/delusion`.
 
 Then:
 
