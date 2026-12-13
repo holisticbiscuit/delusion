@@ -81,14 +81,6 @@ Achieved:   140x faster
 Difference: 14x past your goal
 ```
 
-## One real run
-
-![One real run](assets/real-run.png)
-
-Asked for 10x on a slow `dedupe()`. `/delusion` aimed at 100x and didn't stop
-at the first win. It landed at about 1,500x, with tests passing and output identical
-to the old version.
-
 ## One prompt, ten functions
 
 ![One prompt, nine functions](assets/results.png)
