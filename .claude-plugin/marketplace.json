@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "delusion",
-  "description": "Ask for 100x. Land 50x.",
+  "description": "Ask for 10x. Land 100x.",
   "owner": { "name": "Oliver Raiss", "url": "https://github.com/holisticbiscuit" },
   "plugins": [
     {
