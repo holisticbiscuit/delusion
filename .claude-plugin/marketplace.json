@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "delusion",
+  "description": "Ask for 100x. Land 50x.",
+  "owner": { "name": "Oliver Raiss", "url": "https://github.com/holisticbiscuit" },
+  "plugins": [
+    {
+      "name": "delusion",
+      "description": "Inflates your prompt into an absurd, measurable target. Delusional aim, honest report.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
