@@ -1,7 +1,11 @@
 """Ten formerly slow functions, optimized by /delusion. Same signatures and results as reference.py."""
 from bisect import bisect_right
-from collections import Counter
-from itertools import accumulate, chain
+from collections import Counter, deque
+from fractions import Fraction
+from itertools import accumulate, chain, repeat
+from math import isqrt, sqrt
+from functools import reduce
+from operator import iadd, index
 
 import numpy as np
 
@@ -10,6 +14,9 @@ try:  # small matmuls run 500x slower when OpenBLAS spreads them over many threa
     _BLAS = [lib for lib in ThreadpoolController().lib_controllers if lib.user_api == "blas"]
 except ImportError:
     _BLAS = []
+
+_SQRT5 = sqrt(5.0)
+_PHI = (1.0 + _SQRT5) / 2.0
 
 
 def dedupe(items):
@@ -27,21 +34,31 @@ def dedupe(items):
 def fib(n):
     if n < 2:
         return n
-    a, b = 0, 1
-    for _ in range(n - 1):
-        a, b = b, a + b
-    return b
+    if not isinstance(n, int):  # floats etc.: the reference recursion is the definition
+        return fib(n - 1) + fib(n - 2)
+    if n <= 70:  # Binet in float64 is exact through n = 70 (checked against the loop)
+        return int(_PHI ** n / _SQRT5 + 0.5)
+    a, b = 0, 1  # fast doubling: F(2k) = F(k)(2F(k+1) - F(k)), F(2k+1) = F(k)^2 + F(k+1)^2
+    for bit in bin(n)[2:]:
+        c, d = a * (2 * b - a), a * a + b * b
+        a, b = (d, c + d) if bit == "1" else (c, d)
+    return a
 
 
 def count_primes(n):
+    n = index(n)  # reference's range(2, n) rejects floats the same way
     if n < 3:
         return 0
-    sieve = bytearray([1]) * n
-    sieve[0] = sieve[1] = 0
-    for k in range(2, int(n ** 0.5) + 1):
-        if sieve[k]:
-            sieve[k * k::k] = bytes(len(range(k * k, n, k)))
-    return sieve.count(1)
+    h = n // 2  # odd-only sieve: slot i stands for 2i + 1
+    sieve = bytearray([1]) * h
+    sieve[0] = 0
+    zeros = memoryview(bytes(h))
+    for i in range(1, (isqrt(n - 1) - 1) // 2 + 1):
+        if sieve[i]:
+            p = 2 * i + 1
+            s = p * p // 2
+            sieve[s::p] = zeros[:(h - 1 - s) // p + 1]
+    return sieve.count(1) + 1  # + 1 for the prime 2
 
 
 def word_freq(text):
@@ -49,6 +66,32 @@ def word_freq(text):
 
 
 def two_sum(nums, target):
+    if type(target) is not int or not set(map(type, nums)) <= {int, bool}:
+        # floats, lists, ...: x + y == target is not the same as a hash lookup of target - x
+        for i in range(len(nums)):
+            for j in range(i + 1, len(nums)):
+                if nums[i] + nums[j] == target:
+                    return (i, j)
+        return None
+    n = len(nums)
+    try:
+        arr = np.fromiter(nums, np.int64, n)
+        ok = abs(target) < 2 ** 62 and (not n or (int(arr.min()) > -2 ** 62 and int(arr.max()) < 2 ** 62))
+    except OverflowError:
+        ok = False
+    if ok:
+        # values v with target - v also present; duplicates may add false candidates, checked below
+        cand = np.intersect1d(arr, target - arr, assume_unique=True).tolist()
+        if len(cand) <= 64:
+            best = None
+            for v in cand:
+                hit = np.flatnonzero(arr == v)
+                if hit.size and (best is None or hit[0] < best[0]):  # empty hit: a false candidate
+                    i = int(hit[0])
+                    hit = np.flatnonzero(arr[i + 1:] == target - v)
+                    if hit.size:
+                        best = (i, i + 1 + int(hit[0]))
+            return best
     # same answer as the O(n^2) scan: smallest i, then smallest j > i
     pos = {}
     for idx, x in enumerate(nums):
@@ -63,25 +106,41 @@ def two_sum(nums, target):
 
 
 def matmul(a, b):
-    n, m = len(a), len(b)
-    p = len(b[0]) if m else 0
-    fa, fb = list(chain.from_iterable(a)), list(chain.from_iterable(b))
-    # BLAS float64 path only when every product and partial sum is an exact integer below 2**52
-    if n and m and p and set(map(type, fa)) | set(map(type, fb)) == {int} and len(fa) == n * m and len(fb) == m * p:
-        x = np.fromiter(fa, np.float64, n * m).reshape(n, m)
-        y = np.fromiter(fb, np.float64, m * p).reshape(m, p)
-        if float(np.abs(x).max()) * float(np.abs(y).max()) * m < 2.0 ** 52:
-            old = [lib.get_num_threads() for lib in _BLAS]
-            for lib in _BLAS:
-                lib.set_num_threads(1)
+    n, m, p = len(a), len(b), len(b[0])
+    if n and p and set(map(len, a)) == {m} and set(map(len, b)) == {p}:
+        fa, fb = list(chain.from_iterable(a)), list(chain.from_iterable(b))
+        # BLAS float64 path only when every product and partial sum is an exact integer below 2**52
+        if set(map(type, fa)) | set(map(type, fb)) <= {int, bool}:
             try:
-                z = x @ y
-            finally:
-                for lib, o in zip(_BLAS, old):
-                    lib.set_num_threads(o)
-            return z.astype(np.int64).tolist()
-    cols = list(zip(*b))
-    return [[sum(x * y for x, y in zip(row, col)) for col in cols] for row in a]
+                x = np.fromiter(fa, np.int64, n * m).reshape(n, m).astype(np.float64)
+                y = np.fromiter(fb, np.int64, m * p).reshape(m, p).astype(np.float64)
+            except OverflowError:
+                x = None
+            if x is not None and float(np.abs(x).max()) * float(np.abs(y).max()) * m < 2.0 ** 52:
+                old = [lib.get_num_threads() for lib in _BLAS]
+                for lib in _BLAS:
+                    lib.set_num_threads(1)
+                try:
+                    z = x @ y
+                finally:
+                    for lib, o in zip(_BLAS, old):
+                        lib.set_num_threads(o)
+                return z.astype(np.int64).tolist()
+        cols = list(zip(*b))
+        return [[sum(map(mul, row, col)) for col in cols] for row in a]
+    out = [[0] * p for _ in range(n)]  # ragged input: the reference loop, errors included
+    for i in range(n):
+        for j in range(p):
+            for k in range(m):
+                out[i][j] += a[i][k] * b[k][j]
+    return out
+
+
+def mul(x, y):
+    return x * y
+
+
+_EQ_SAFE = {str, int, bool, bytes}  # hash/eq agree with == for these
 
 
 def lcs_len(a, b):
@@ -89,47 +148,93 @@ def lcs_len(a, b):
     m = len(b)
     if not a or not m:
         return 0
+    if not (type(a) is str and type(b) is str or set(map(type, a)) | set(map(type, b)) <= _EQ_SAFE):
+        # dict keys match by identity first (nan, custom __eq__): use the reference DP with ==
+        prev = [0] * (m + 1)
+        for ca in a:
+            cur = [0]
+            for j, cb in enumerate(b):
+                cur.append(prev[j] + 1 if ca == cb else max(prev[j + 1], cur[j]))
+            prev = cur
+        return prev[-1]
     masks = {}
     for j, c in enumerate(b):
         masks[c] = masks.get(c, 0) | (1 << j)
-    full = (1 << m) - 1
-    v = full
-    for c in a:
-        u = v & masks.get(c, 0)
-        v = ((v + u) | (v - u)) & full
-    return m - bin(v).count("1")
+    v = (1 << m) - 1
+    for mk in map(masks.get, a, repeat(0)):
+        u = v & mk
+        v = (v + u) | (v ^ u)  # carries above bit m never flow down, so mask once at the end
+    return m - (v & ((1 << m) - 1)).bit_count()
 
 
 def anagram_groups(words):
-    groups = {}
-    for w in words:
-        groups.setdefault("".join(sorted(w)), []).append(w)
-    return list(groups.values())
+    words = words if isinstance(words, (list, tuple)) else list(words)
+    try:
+        keys = list(map(tuple, map(sorted, words)))
+        groups = {}  # grouping loop runs in C: setdefault(key, fresh list).append(word)
+        deque(map(list.append, map(groups.setdefault, keys, iter(list, None)), words), maxlen=0)
+        return list(groups.values())
+    except TypeError:  # unsortable or unhashable elements: the reference scan, errors included
+        groups = []
+        for w in words:
+            for g in groups:
+                if sorted(g[0]) == sorted(w):
+                    g.append(w)
+                    break
+            else:
+                groups.append([w])
+        return groups
 
 
 def moving_average(xs, k):
     n = len(xs)
-    if k <= 0 or k > n:
-        return [sum(xs[i:i + k]) / k for i in range(n - k + 1)]
-    if set(map(type, xs)) == {float}:  # floats only: ints/Fractions keep exact Python arithmetic
+    kinds = set(map(type, xs)) if 0 < k <= n else None
+    if kinds == {float}:
+        x = np.fromiter(xs, np.float64, n)
         c = np.empty(n + 1)
         c[0] = 0.0
-        np.cumsum(np.fromiter(xs, np.float64, n), out=c[1:])
-        return ((c[k:] - c[:-k]) / k).tolist()
-    pre = [0.0, *accumulate(xs)]
-    return [(pre[i + k] - pre[i]) / k for i in range(n - k + 1)]
+        e = np.empty(n + 1)
+        e[0] = 0.0
+        with np.errstate(all="ignore"):  # inf/nan get flagged below and redone like the reference
+            np.cumsum(x, out=c[1:])
+            # every window's error (ours + the reference's own) is below 2 eps k (n + k + 1) max|x|
+            # (|prefix| <= n max|x|); when that is under 1e-10 k, plain prefix differences do
+            if (n + k + 1) * max(x.max(), -x.min()) * 2.0 ** -51 <= 1e-10:
+                return ((c[k:] - c[:-k]) / k).tolist()
+            # TwoSum: the exact rounding error of every cumsum step, so prefix differences
+            # can be corrected and their remaining error bounded
+            cp, cn = c[:-1], c[1:]
+            bp = cn - cp
+            np.cumsum((cp - (cn - bp)) + (x - bp), out=e[1:])
+            d = c[k:] - c[:-k]
+            s = d + (e[k:] - e[:-k])
+            a = np.cumsum(np.abs(x))
+            w = a[k - 1:] - np.concatenate(([0.0], a[:-k]))  # sum of |x| in each window
+            err = (abs(d) + abs(s) + (k + 1) * w + n * float(np.abs(e).max())) * 2.0 ** -52
+            bad = np.flatnonzero(~(err <= 1e-10 * np.maximum(k, np.abs(s))))
+        out = (s / k).tolist()
+        for i in bad.tolist():
+            out[i] = sum(xs[i:i + k]) / k
+        return out
+    if kinds and (kinds <= {int, bool} or kinds == {Fraction}):  # exact: prefix differences are exact
+        pre = [0, *accumulate(xs)]
+        return [(pre[i + k] - pre[i]) / k for i in range(n - k + 1)]
+    return [sum(xs[i:i + k]) / k for i in range(n - k + 1)]
 
 
 def flatten(nested):
     # fast path: uniform depth, flatten a whole level at a time in C
-    level, kinds = nested, set(map(type, nested))
-    while kinds == {list}:
-        level = [*chain.from_iterable(level)]
+    level = nested if type(nested) is list else list(nested)
+    kinds = set(map(type, level))
+    depth = 0
+    while kinds == {list} and depth < 1000:  # a list that contains itself never ends: _flat raises RecursionError like the reference
+        level = reduce(iadd, level, [])  # list += sublist, looped in C
         kinds = set(map(type, level))
+        depth += 1
     if not any(issubclass(k, list) for k in kinds):
         return level if level is not nested else list(level)
     out = []
-    _flat(nested, out)
+    _flat(level, out)
     return out
 
 

@@ -1,6 +1,6 @@
 {
   "name": "delusion",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Inflates your prompt into an absurd, measurable target so Claude stops soft-locking at good enough. Delusional aim, honest report.",
   "author": { "name": "Oliver Raiss", "url": "https://github.com/holisticbiscuit" }
 }

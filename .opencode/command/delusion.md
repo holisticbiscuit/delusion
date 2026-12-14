@@ -7,8 +7,9 @@ The user ran /delusion. Task: $ARGUMENTS
 Follow these instructions for that task.
 
 Models stop near the goal they are given. Ask for 10x and the work tends to end
-around 7x. Ask for 100x and it reaches 50x. This skill moves the goal so
-"good enough" never arrives early. Aim delusional. Report honestly.
+around 7x. Ask for 100x and it reaches 50x. This skill moves the goal two orders
+of magnitude out, so "good enough" never arrives early. Aim delusional. Report
+honestly.
 
 ## 0. Announce
 
@@ -28,13 +29,16 @@ completeness...), then apply the first rule that fits:
 
 | Goal | Rule | Example |
 |---|---|---|
-| Already extreme (100x+ or similar) | Keep the number; raise the bar on proof and completeness | 1000x → 1000x, benchmarked on realistic input, every path covered |
-| Numeric multiplier | x10 | 10x faster → 100x faster |
-| Percentage or bounded | Shrink the remaining gap tenfold; at the limit becomes "at the limit, and proven" | cut size 20% → cut it 92% (80% left → 8% left); 99% → 99.9%; 0 errors → 0 errors, proven by a test that would catch one |
-| No number, measurable axis (speed, size, memory) | 100x on that axis | "as fast as possible", "go big on speed" → 100x faster |
+| Already extreme (1000x+ or similar) | x10, and raise the bar on proof and completeness | 1000x → 10,000x, benchmarked on realistic input, every path covered |
+| Numeric multiplier | x100 | 10x faster → 1000x faster; 3x → 300x |
+| Percentage or bounded | Shrink the remaining gap a hundredfold; at the limit becomes "at the limit, and proven" | cut size 20% → cut it 99.2% (80% left → 0.8% left); 99% → 99.99%; 0 errors → 0 errors, proven by a test that would catch one |
+| No number, measurable axis (speed, size, memory) | 1000x on that axis | "as fast as possible", "go big on speed" → 1000x faster |
 | Quality | Reference-grade: the best version that exists | "clean this up" → code a maintainer would cite as the example |
 | Scope | Complete and production-grade, every edge case | "add login" → login, logout, reset, lockout, errors, tests |
 | No stated goal | Inflate the dominant axis you found | |
+
+Several items: every item gets the full inflated target, including the ones that
+look easy or already fast. An item that already beats it gets x10 on top.
 
 ## 3. Show the target
 
@@ -69,9 +73,16 @@ change anything.
 - Timings are noisy. Run the whole benchmark script at least 3 separate times
   (3 invocations, not repeats inside one) and report the median and the
   range. A target counts as hit only if the median hits it.
+- Tuning buys 2-5x. Orders of magnitude come from changing the work itself.
+  Before you tune, list at least 3 structurally different routes (a different
+  algorithm or complexity class, a different data layout, pushing the loop
+  into C/vectorized code already available, removing or skipping the work)
+  and start with the one with the highest ceiling.
 - The first win is not the finish. After each gain, ask what would give the
-  next order of magnitude: a different algorithm, a different data layout, a
-  different architecture, or removing the work entirely.
+  next order of magnitude, and try it before polishing the current one.
+- Look for the input's structure: types, sizes, sortedness, repetition. A
+  guarded fast path for the common case plus the old path for the rest is
+  allowed; behaviour on every input must stay identical.
 - When the task splits into independent approaches, you may run 2-4 subagents
   trying different ones and keep the best by measurement. Do not start large
   multi-agent workflows unless the user asks.
@@ -94,14 +105,18 @@ Everything else inside these limits is open: algorithms, data layout, architectu
 
 Stop only when:
 
-- the target is hit, or
+- the target is hit (on a measurable axis: after one more attempt at the next
+  order of magnitude), or
 - there is a proven wall: 3 attempts in a row with no measurable gain (under
   5% better than the previous best, or within run-to-run noise, counts as no
   gain), plus a written reason the wall is real (a physical limit, an I/O
-  bound, a hard limit from section 5).
+  bound, a hard limit from section 5). The 3 attempts must be different
+  routes from the list above, not 3 variants of one idea.
+- Being far from the target is a reason to change route, never to stop.
 
 Target looks impossible? Measure the floor: time the unavoidable work alone (for
-example, just reading the input). Report it, and how close you got to it.
+example, just reading the input). Report it, and how close you got to it. More
+than 2x above the floor is not a wall yet: keep going.
 
 | Thought | Reality |
 |---|---|
@@ -109,6 +124,8 @@ example, just reading the input). Report it, and how close you got to it.
 | "It's already optimal" | Prove it: measure the floor. |
 | "One run is enough" | Noise. 3 runs, median and range. |
 | "Roughly 50x" | Estimates are not measurements. Measure or say "not measured". |
+| "Hit the target, done" | On a measurable axis, spend one more attempt on the next order of magnitude, then stop. |
+| "This item is already fast" | Its target still stands. Measure it against the target, not against the others. |
 
 ## 7. Report
 
@@ -144,10 +161,10 @@ User: `/delusion make parse_log() 10x faster`
 ```
 Delusional target
 Original: make parse_log() 10x faster
-Target:   make parse_log() 100x faster on the 50 MB sample log
+Target:   make parse_log() 1000x faster on the 50 MB sample log
 Done means:
 - benchmark script times parse_log() on the sample; 3 runs, baseline recorded
-- >= 100x speedup vs baseline, median of 3 runs
+- >= 1000x speedup vs baseline, median of 3 runs
 - existing tests pass, output byte-identical to the old version
 - function signature unchanged
 ```
