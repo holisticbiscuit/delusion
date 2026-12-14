@@ -97,19 +97,29 @@ Difference: 14x past your goal
 
 ![Ten functions, aimed at 1000x](assets/results.png)
 
-Ten deliberately slow Python functions. The first pass (v1.3, prompt *"i want it to be as fast as possible"*)
-aimed at 100x per function. The second pass ran v1.4 on that already-optimized code with
-*"make these much faster"* and a 1000x bar.
+Ten deliberately slow Python functions. The chart compares the first version with a speed example (v1.1)
+against the newest (v1.5), both timed in the same session. Since v1.1, `count_primes()` got 416x faster,
+`fib()` 7.1x and `two_sum()` 3.4x; functions past 1000x went from 4 to 5. v1.3 aimed at 100x per function,
+v1.4 at 1000x on top of that.
+v1.5 ran again with *"speed up everything as much as possible"*, after a separate naive-`fib` run showed
+an import-time table beats the closed-form formula v1.4 used.
 
-v1.4 made `fib()` 3.7x, `two_sum()` 3.0x and `count_primes()` 2.2x faster again. Five of ten now pass
-1000x against the original code, from 1,488x to 147,611x. Every output is checked against the original code.
+v1.5 made `count_primes()` 202x and `fib()` 1.6x faster again than v1.4, both by building a table once at import
+(F(0)..F(999), and a 4 MB prime-count table up to 2^20, built in about 6.5 ms). `fib(27)` now costs 84 ns, 1.4x an
+empty Python call. Inputs past the tables fall back to fast doubling and an odd-only sieve.
 
-The other five did not reach 1000x. For each one the skill measured the floor: the work that cannot be skipped,
-such as `text.split()`, one type check per element, or moving the data into numpy and back. All five run within
-about 1.3x of that floor in CPython. The same pass also fixed cases where the v1.3 code disagreed with the
-original, for example `two_sum()` on lists of lists and on floats, and `flatten()` hanging on a list that contains itself.
+Five of ten pass 1000x, from 1,616x to 4,345,494x. The other eight functions are unchanged from v1.4. Measured
+floors: `dedupe()` runs at `dict.fromkeys` speed (1.0x), `matmul()` 1.9x and `moving_average()` 1.8x above the cost
+of moving data into numpy and back, `two_sum()` 2.1x above building a set of the input. Routes tried without a gain:
+numpy `unique` for `word_freq()` (4x slower), numpy-sorted keys for `anagram_groups()` (10% faster, not worth the
+guards), a dict scan for `two_sum()` (2.4x slower). `flatten()`'s list concatenation alone takes 2/3 of its time.
+Every output is checked against the original code.
 
-Reproduce it: [`examples/speed`](examples/speed) (`python bench.py`, `python test_equiv.py`).
+Timing changed in v1.5: `microbench.py` loops each call with `timeit` (best of 5, median of 3 runs), because
+`bench.py`'s single timed call cannot resolve calls under a microsecond. v1.4 and v1.5 ran interleaved on one machine.
+Ratios for unchanged functions moved against the v1.4 chart (`word_freq()` 1,541x → 2,227x) from the method alone.
+
+Reproduce it: [`examples/speed`](examples/speed) (`python test_equiv.py`, `python microbench.py --ref`; `python chart.py` redraws the chart from `results/`).
 `funcs.py` is the optimized code, `reference.py` the original.
 
 ## Why it works

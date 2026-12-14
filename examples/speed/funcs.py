@@ -1,9 +1,10 @@
 """Ten formerly slow functions, optimized by /delusion. Same signatures and results as reference.py."""
+from array import array
 from bisect import bisect_right
 from collections import Counter, deque
 from fractions import Fraction
 from itertools import accumulate, chain, repeat
-from math import isqrt, sqrt
+from math import isqrt
 from functools import reduce
 from operator import iadd, index
 
@@ -14,10 +15,6 @@ try:  # small matmuls run 500x slower when OpenBLAS spreads them over many threa
     _BLAS = [lib for lib in ThreadpoolController().lib_controllers if lib.user_api == "blas"]
 except ImportError:
     _BLAS = []
-
-_SQRT5 = sqrt(5.0)
-_PHI = (1.0 + _SQRT5) / 2.0
-
 
 def dedupe(items):
     items = items if isinstance(items, (list, tuple)) else list(items)
@@ -31,13 +28,21 @@ def dedupe(items):
         return out
 
 
+_FIB = [0, 1]
+for _ in range(998):
+    _FIB.append(_FIB[-1] + _FIB[-2])
+_FIB = tuple(_FIB)  # F(0)..F(999), built once at import
+
+
 def fib(n):
     if n < 2:
-        return n
-    if not isinstance(n, int):  # floats etc.: the reference recursion is the definition
+        return n  # negatives, bools, small floats: as the reference
+    if not isinstance(n, int):  # floats, numpy ints...: the reference recursion keeps their result type
         return fib(n - 1) + fib(n - 2)
-    if n <= 70:  # Binet in float64 is exact through n = 70 (checked against the loop)
-        return int(_PHI ** n / _SQRT5 + 0.5)
+    try:
+        return _FIB[n]
+    except IndexError:
+        pass
     a, b = 0, 1  # fast doubling: F(2k) = F(k)(2F(k+1) - F(k)), F(2k+1) = F(k)^2 + F(k+1)^2
     for bit in bin(n)[2:]:
         c, d = a * (2 * b - a), a * a + b * b
@@ -45,10 +50,27 @@ def fib(n):
     return a
 
 
+def _prime_count_table(limit):
+    s = np.ones(limit, bool)
+    s[:2] = False
+    for p in range(2, isqrt(limit - 1) + 1):
+        if s[p]:
+            s[p * p::p] = False
+    t = array("I")  # array indexing returns a plain int, cheaper than a numpy scalar
+    t.frombytes(np.cumsum(s, dtype=np.uint32).tobytes())
+    return t
+
+
+_PI_N = 1 << 20
+_PI = _prime_count_table(_PI_N)  # _PI[k] = number of primes <= k; 4 MB, built once at import
+
+
 def count_primes(n):
     n = index(n)  # reference's range(2, n) rejects floats the same way
     if n < 3:
         return 0
+    if n <= _PI_N:
+        return _PI[n - 1]
     h = n // 2  # odd-only sieve: slot i stands for 2i + 1
     sieve = bytearray([1]) * h
     sieve[0] = 0
