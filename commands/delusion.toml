@@ -26,10 +26,11 @@ completeness...), then apply the first rule that fits:
 
 | Goal | Rule | Example |
 |---|---|---|
-| Already extreme (user asked 100x+ or similar) | Keep the number; raise the bar on proof and completeness | 1000x → 1000x, benchmarked on realistic input, every path covered |
+| Already extreme (100x+ or similar) | Keep the number; raise the bar on proof and completeness | 1000x → 1000x, benchmarked on realistic input, every path covered |
 | Numeric multiplier | x10 | 10x faster → 100x faster |
 | Percentage or bounded | Shrink the remaining gap tenfold; at the limit becomes "at the limit, and proven" | cut size 20% → cut it 92% (80% left → 8% left); 99% → 99.9%; 0 errors → 0 errors, proven by a test that would catch one |
-| Quality | Reference-grade: the best implementation that exists | "clean this up" → code a maintainer would cite as the example |
+| No number, measurable axis (speed, size, memory) | 100x on that axis | "as fast as possible", "go big on speed" → 100x faster |
+| Quality | Reference-grade: the best version that exists | "clean this up" → code a maintainer would cite as the example |
 | Scope | Complete and production-grade, every edge case | "add login" → login, logout, reset, lockout, errors, tests |
 | No stated goal | Inflate the dominant axis you found | |
 
@@ -41,13 +42,18 @@ Before any work, print this block. It must be readable in 5 seconds:
 Delusional target
 Original: <user's prompt, one line>
 Target:   <inflated goal, one line>
+          <several items (functions, pages...): one line per item instead,
+           each with its own number, e.g. "pair_count: 100x">
 Done means:
 - <3-5 verifiable bullets>
 ```
 
 Write it as a sober engineering brief: no role-play, no hype. Every bullet must
-be checkable. If the task has no natural metric, the first bullet names the
-check you will build. Never invent a number you cannot measure.
+be checkable. Never invent a number you cannot measure.
+
+No natural metric (docs, design, writing, cleanup): the first bullet is a rubric
+of 3-6 concrete pass/fail criteria. Score the original against it before you
+change anything.
 
 ## 4. Work
 
@@ -56,9 +62,11 @@ check you will build. Never invent a number you cannot measure.
   and never change them afterwards to make a number look better.
 - If you are changing existing behaviour and no tests cover it, first write one
   that pins the current output, so speed is never bought by breaking correctness.
-- Measure the baseline before the first change. Measure again after every
-  significant change. With no metric, build the cheapest real check first: a
-  benchmark script, a test, a size or lint count, or a pass/fail checklist.
+- Measure the baseline before the first change, and again after every
+  significant change.
+- Timings are noisy. Run the whole benchmark script at least 3 separate times
+  (3 invocations, not repeats inside one) and report the median and the
+  range. A target counts as hit only if the median hits it.
 - The first win is not the finish. After each gain, ask what would give the
   next order of magnitude: a different algorithm, a different data layout, a
   different architecture, or removing the work entirely.
@@ -90,17 +98,24 @@ Stop only when:
   gain), plus a written reason the wall is real (a physical limit, an I/O
   bound, a hard limit from section 5).
 
-"Already much better", "good enough" and "diminishing returns" are not reasons
-to stop on their own.
+Target looks impossible? Measure the floor: time the unavoidable work alone (for
+example, just reading the input). Report it, and how close you got to it.
+
+| Thought | Reality |
+|---|---|
+| "Already much better" / "good enough" | Not a stop reason. Compare to the target. |
+| "It's already optimal" | Prove it: measure the floor. |
+| "One run is enough" | Noise. 3 runs, median and range. |
+| "Roughly 50x" | Estimates are not measurements. Measure or say "not measured". |
 
 ## 7. Report
 
-Always end with:
+Always end with (one row per item when there are several):
 
 | | |
 |---|---|
 | Target | <delusional target> |
-| Achieved | <measured result, or "not measured"> |
+| Achieved | <measured result as median (range), or "not measured"> |
 | Measured by | <command, benchmark or check> |
 | Gap + next | <what blocked the rest, and next ideas> |
 
@@ -110,8 +125,11 @@ goal (not the inflated target):
 ```
 Your goal:  <what the user originally asked for>
 Achieved:   <measured result>
-Difference: <achieved vs the original goal, e.g. "15x past your goal" or "30% short of it">
+Difference: <achieved vs the original goal, e.g. "15x past your goal", "30% short of it", "rubric 2/6 → 6/6">
 ```
+
+The Difference line is always a number or a count. If the original goal had no
+number, compare against the baseline (for example "215x faster than before").
 
 Missing the target is fine and expected. Faking it is not. Never present an
 estimate as a measurement, never cherry-pick runs, and never claim the target
@@ -126,8 +144,8 @@ Delusional target
 Original: make parse_log() 10x faster
 Target:   make parse_log() 100x faster on the 50 MB sample log
 Done means:
-- benchmark script times parse_log() on the sample, baseline recorded
-- >= 100x speedup vs baseline, median of 5 runs
+- benchmark script times parse_log() on the sample; 3 runs, baseline recorded
+- >= 100x speedup vs baseline, median of 3 runs
 - existing tests pass, output byte-identical to the old version
 - function signature unchanged
 ```

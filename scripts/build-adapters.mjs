@@ -12,7 +12,7 @@ const body = skill.replace(/^---\n[\s\S]*?\n---\n+/, '').replace(/^# Delusion\n+
 
 const REPO = 'https://github.com/holisticbiscuit/delusion'
 const DESC = 'Inflates your goal into an absurd, measurable target, works until it gets there or proves a real wall, and reports honestly.'
-const TRIGGERS = '"100x", "go big", "insanely fast", "insanely good", "as good as possible", "max effort", "world-class", "best possible"'
+const TRIGGERS = '"100x", "go big", "as fast as possible", "as good as possible", "insanely fast", "insanely good", "max effort", "world-class", "best possible"'
 const meta = {
   name: 'delusion',
   version: base.version,

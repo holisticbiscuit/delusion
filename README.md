@@ -35,7 +35,7 @@ Then:
 
 (Installed manually instead of as a plugin? Then it's just `/delusion`.)
 
-It also starts on its own when you say things like "go big", "100x" or "max effort",
+It also starts on its own when you say things like "go big", "100x", "as fast as possible" or "max effort",
 and tells you when it does.
 
 ## The problem: the soft lock
@@ -69,8 +69,8 @@ Delusional target
 Original: make parse_log() 10x faster
 Target:   make parse_log() 100x faster on the 50 MB sample log
 Done means:
-- benchmark script times parse_log() on the sample, baseline recorded
-- >= 100x speedup vs baseline, median of 5 runs
+- benchmark script times parse_log() on the sample; 3 runs, baseline recorded
+- >= 100x speedup vs baseline, median of 3 runs
 - existing tests pass, output byte-identical to the old version
 - function signature unchanged
 ```
