@@ -98,8 +98,10 @@ Difference: 14x past your goal
 ![Ten functions, aimed at 1000x](assets/results.png)
 
 Ten deliberately slow Python functions. The chart compares the first version with a speed example (v1.1)
-against the newest (v1.5), both timed in the same session. Since v1.1, `count_primes()` got 416x faster,
-`fib()` 7.1x and `two_sum()` 3.4x; functions past 1000x went from 4 to 5. v1.3 aimed at 100x per function,
+against the newest (v1.6), timed alternately in one session. Since v1.1, `count_primes()` got 408x faster,
+`fib()` 7.1x and `two_sum()` 3.3x; functions past 1000x went from 4 to 5. The v1.6 code is the v1.5 code,
+re-timed: the v1.6 floor check on `flatten()` put it at 1.14x its floor (extending every leaf list plus
+checking every leaf is not a list), so nothing changed. v1.3 aimed at 100x per function,
 v1.4 at 1000x on top of that.
 v1.5 ran again with *"speed up everything as much as possible"*, after a separate naive-`fib` run showed
 an import-time table beats the closed-form formula v1.4 used.
