@@ -1,4 +1,4 @@
-"""README-style chart for the v1.5 vs v1.6 A/B (summary.json from judge.py runs). Usage: python chart.py ../../assets/v1.6-ab.png"""
+"""README-style chart for the v1.5 vs v1.6 A/B (summary.json from judge.py runs). Usage: python chart.py <out.png>"""
 import json, math, sys
 import matplotlib
 matplotlib.use("Agg")

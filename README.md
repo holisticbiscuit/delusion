@@ -124,28 +124,6 @@ Ratios for unchanged functions moved against the v1.4 chart (`word_freq()` 1,541
 Reproduce it: [`examples/speed`](examples/speed) (`python test_equiv.py`, `python microbench.py --ref`; `python chart.py` redraws the chart from `results/`).
 `funcs.py` is the optimized code, `reference.py` the original.
 
-## v1.6: the speed pattern, tested on three new functions
-
-![Three new functions, v1.5 vs v1.6](assets/v1.6-ab.png)
-
-The ten functions above show the pattern behind every big win: speedup tops out at
-*baseline ÷ floor*, where the floor is the work any version must do (one call, reading the input,
-building the output). `count_primes()` reaches millions because an import-time table makes its
-floor a single call; `dedupe()`, `anagram_groups()` and `moving_average()` already sit 1.5-1.8x
-above theirs. v1.6 writes that into the skill: measure the floor first, try routes in order of
-ceiling (remove the work, complexity class, loops in C, data layout, tuning), stack the levers, and
-never buy the ratio with tables sized to the benchmark. Every run now ends with a
-`Verdict: HIT | MISSED | NOT MEASURED` line.
-
-Tested on three functions neither version had seen: two fresh agents per version, one frozen judge
-(3 runs each, correctness on edge inputs at small and large n). Averaged per version, v1.6 is ahead
-on all three (73x vs 59x, 196x vs 145x, 8,973x vs 8,604x), but the fastest single agent was a v1.5
-one, and the spread between agents is larger than the gap between versions: n=2 per version does
-not prove v1.6 writes faster code. One v1.5 agent shipped a bug (wrong exception on unhashable
-items at large n). v1.6 runs took longer (396 s and 235 s vs 87 s and 245 s).
-`count_inversions()` and `window_distinct()` cannot reach 1000x here: their ceilings are about
-690x and 640x. Judge, data and chart: [`examples/ab-v1.6`](examples/ab-v1.6).
-
 ## Why it works
 
 - **The goal sets where Claude stops.** Stopping happens when the result feels
