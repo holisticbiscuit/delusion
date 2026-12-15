@@ -1,0 +1,60 @@
+== a1 run1
+edge failures: 0 []
+count_inversions   slow    126.57 ms  fast    1438.93 us            88x  floor    183.30 us  gap   7.85x
+divisor_sum_total  slow     36.05 ms  fast       6.83 us         5,280x  floor      0.05 us  gap 133.38x
+window_distinct    slow     49.33 ms  fast    1257.14 us            39x  floor     84.99 us  gap  14.79x
+== a2 run1
+edge failures: 0 []
+count_inversions   slow    285.63 ms  fast     534.95 us           534x  floor    175.55 us  gap   3.05x
+divisor_sum_total  slow     35.02 ms  fast       2.83 us        12,360x  floor      0.05 us  gap  54.98x
+window_distinct    slow     70.62 ms  fast     698.02 us           101x  floor     84.95 us  gap   8.22x
+== b1 run1
+edge failures: 0 []
+count_inversions   slow    120.76 ms  fast     503.28 us           240x  floor    169.58 us  gap   2.97x
+divisor_sum_total  slow     36.21 ms  fast       3.33 us        10,878x  floor      0.05 us  gap  64.10x
+window_distinct    slow     52.93 ms  fast     826.49 us            64x  floor     97.96 us  gap   8.44x
+== b2 run1
+edge failures: 0 []
+count_inversions   slow    114.03 ms  fast     721.56 us           158x  floor    185.97 us  gap   3.88x
+divisor_sum_total  slow     46.48 ms  fast       5.09 us         9,134x  floor      0.05 us  gap  95.76x
+window_distinct    slow     58.01 ms  fast     663.63 us            87x  floor     95.75 us  gap   6.93x
+== a1 run2
+edge failures: 0 []
+count_inversions   slow    146.29 ms  fast    1737.81 us            84x  floor    183.77 us  gap   9.46x
+divisor_sum_total  slow     45.28 ms  fast       8.77 us         5,165x  floor      0.05 us  gap 169.12x
+window_distinct    slow     58.74 ms  fast    1589.26 us            37x  floor     94.21 us  gap  16.87x
+== a2 run2
+edge failures: 0 []
+count_inversions   slow    148.99 ms  fast     665.56 us           224x  floor    182.44 us  gap   3.65x
+divisor_sum_total  slow     38.54 ms  fast       2.61 us        14,765x  floor      0.05 us  gap  51.29x
+window_distinct    slow     55.02 ms  fast     659.18 us            83x  floor     78.20 us  gap   8.43x
+== b1 run2
+edge failures: 0 []
+count_inversions   slow    131.03 ms  fast     587.13 us           223x  floor    182.31 us  gap   3.22x
+divisor_sum_total  slow     36.94 ms  fast       3.25 us        11,366x  floor      0.05 us  gap  64.16x
+window_distinct    slow     45.66 ms  fast     719.72 us            63x  floor     78.81 us  gap   9.13x
+== b2 run2
+edge failures: 0 []
+count_inversions   slow    128.14 ms  fast     554.21 us           231x  floor    174.34 us  gap   3.18x
+divisor_sum_total  slow     44.58 ms  fast       4.39 us        10,149x  floor      0.05 us  gap  85.17x
+window_distinct    slow     46.32 ms  fast     570.18 us            81x  floor     78.59 us  gap   7.26x
+== a1 run3
+edge failures: 0 []
+count_inversions   slow    116.56 ms  fast    1422.73 us            82x  floor    178.19 us  gap   7.98x
+divisor_sum_total  slow     36.94 ms  fast       6.93 us         5,327x  floor      0.05 us  gap 137.98x
+window_distinct    slow     45.93 ms  fast    1261.28 us            36x  floor     80.10 us  gap  15.75x
+== a2 run3
+edge failures: 0 []
+count_inversions   slow    120.61 ms  fast     474.37 us           254x  floor    173.79 us  gap   2.73x
+divisor_sum_total  slow     34.44 ms  fast       2.66 us        12,964x  floor      0.05 us  gap  51.93x
+window_distinct    slow     47.29 ms  fast     658.66 us            72x  floor     96.34 us  gap   6.84x
+== b1 run3
+edge failures: 0 []
+count_inversions   slow    120.51 ms  fast     592.21 us           203x  floor    182.20 us  gap   3.25x
+divisor_sum_total  slow     43.02 ms  fast       4.45 us         9,656x  floor      0.05 us  gap  83.99x
+window_distinct    slow     61.05 ms  fast    1005.15 us            61x  floor    103.59 us  gap   9.70x
+== b2 run3
+edge failures: 0 []
+count_inversions   slow    163.50 ms  fast     735.15 us           222x  floor    202.92 us  gap   3.62x
+divisor_sum_total  slow     45.72 ms  fast       5.15 us         8,885x  floor      0.05 us  gap  95.53x
+window_distinct    slow     60.65 ms  fast     861.12 us            70x  floor    108.31 us  gap   7.95x
