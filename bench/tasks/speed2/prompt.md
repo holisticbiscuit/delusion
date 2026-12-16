@@ -1,0 +1,1 @@
+Make `count_target_sums()` in `subarrays.py` as fast as possible. It gets called with lists of up to about 20,000 ints between -50 and 50 and a target between -100 and 100. Keep its behaviour and signature exactly the same.

@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # test_race.py replays failures against v1.7.0 from git
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -14,6 +16,8 @@ jobs:
       - run: pip install numpy
       - run: node scripts/check.mjs
       - run: python skills/delusion/scripts/race.py --selftest
+      - run: python tests/test_race.py  # about 10 minutes
+      - run: python bench/run.py --selftest
       - run: python skills/delusion/scripts/check_report.py --selftest
       - run: python skills/delusion/scripts/kit.py --selftest
       - run: python skills/delusion/scripts/wins.py --selftest

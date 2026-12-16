@@ -102,6 +102,21 @@ Achieved:   140x faster
 Difference: 14x past your goal
 ```
 
+## v2.1: the proof tools, proven
+
+v2.1 fixes the tools that keep a run honest, and makes the skill measure itself.
+
+| | What v2.1 changes |
+|---|---|
+| **Honest numbers** | `check_report.py` now reads dB, Hz, samples, votes and a/b ratios, and checks every number on the Achieved and Guard rows. Before, a made-up "-95 dB, 5/6 votes" report passed. |
+| **Honest judges** | `judge.py` reads the verdict from the first line only, counts a failed or timed-out judge as an abstention, and needs 2 of 3 valid votes per order. Before, one vote per order could decide a pair. |
+| **Guards with limits** | The target block gives every guard a number limit (`Guards:`); a breach is a named trade-off in the report. |
+| **Budget and banking** | A `Budget:` line per tier, a time estimate before any step over 30 s, and `kit.py bank` saves each new best with its numbers, so a stopped run leaves its best. |
+| **Leaner speed path** | The draft-tournament steps moved to `references/proof.md`: `SKILL.md` went from 1,857 to 1,687 words. |
+| **Version you can see** | The target block prints `Skill: delusion <version>`, so a stale install shows; CI checks it against the release. |
+| **Measuring the skill** | `bench/run.py quick` runs every lens in one command and logs minutes, tokens and cost beside each score; a held-out speed task never used for tuning; a pre-registered whole-release round (not yet run). |
+| **Evals** | Twelve eval cases for `claude plugin eval` (six new): a DSP floor case, an honest NOT MEASURED, an impossible target and three near-miss prompts that must not trigger the skill. |
+
 ## v2.0: built to prove it
 
 ![v2.0 vs v1.9 vs no skill on five lenses](assets/bench-v2.png)

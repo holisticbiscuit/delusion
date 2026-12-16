@@ -4,3 +4,5 @@ docs/
 demo/
 examples/speed/*.json
 __pycache__/
+evals/results/
+.delusion/

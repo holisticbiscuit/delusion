@@ -44,7 +44,7 @@ checker, the judges and the report.
 Pick every lens the task touches (`references/lenses.md`: speed, website,
 skill or prompt, DSP and audio, code, writing, visual design; none fits: write
 one with 3+ axes, each with a tool or test). The main lens gets the delusional
-target; the others are guards that may not get worse. Pick the main axis;
+target; the others are guards, each with a number limit (§3). Pick the main axis;
 apply the first rule that fits:
 
 | Goal | Rule |
@@ -68,7 +68,10 @@ Delusional target
 Original:  <user's prompt, one line>
 Reading:   <the real goal and limits you pinned in §1>
 Tier:      <quick | standard | max>
+Skill:     delusion 2.1.0
 Lens:      <main lens>: <3+ axes, each with its tool>; guards: <other lenses>
+Guards:    <each guard axis with a limit: "CPU <= 2x baseline", "axe 0"; a breach is a named trade-off>
+Budget:    <wall clock: quick 2 min, standard 15 min, max: as the user says>
 Target:    <inflated goal; several items: one line each with its own number>
 Reference: <best existing example to beat, or "speed: the floor">
 Done means:
@@ -124,36 +127,17 @@ other languages). race.py's mutants are its red team.
 4. Over 1.25x the floor: stack levers and race again.
 5. No tables sized to the benchmark, no caching on arguments.
 
-Every other goal: a draft tournament (`references/proof.md` before you start).
-Fresh eyes (judges, red team, critic) come from `scripts/judge.py`: each call
-is a new headless model context, so no subagents are needed. Each step takes
-minutes; "no time" or "no subagents" is not a reason to skip one. No
-`claude` CLI? Pass your host's CLI as `--runner`, or use fresh subagents.
-1. Reference: the 1-3 best existing examples (the repo, sibling projects, the
-   web, known exemplars); run the checker on them. A stand-in you wrote is not
-   a reference: report it as not measured.
-   Always also: the plain best effort. Before any other draft, make what you
-   would ship for this request without this skill, in one quick pass. The
-   final must beat it in blind judging, not only the original: beating a
-   weak original proves nothing.
-2. Drafts: 3+, each from a different thesis (minimal, maximal, inverted,
-   borrowed from another field, the log's winner). `kit.py similar` flags
-   near-copies: replace one. Max tier: one draft from another model.
-3. Use it for real, as the lens says.
-4. Judge: the checker ranks drafts on every axis it measures. Axes it cannot
-   measure (looks, tone, persuasion, sound): `judge.py pair`, 3 judges in both
-   orders; a tie is not a win. Merge the best of the losers into the winner.
-5. Red team: `judge.py redteam` with the lens's attack list. Fix each break or
-   list it. All drafts tie at the top? Your cases are too easy: add harder ones.
-6. Critique loop: `judge.py critic` names the 3 biggest weaknesses; fix, re-run
-   the checker, judge the new version against the last.
-7. Ablate: remove each change of the winner in turn (checker runs, no judges);
-   drop those that move no axis beyond the noise; name the cause in one line.
-8. Taste decides it (looks, sound, tone)? Show the top 2 and record the pick
-   (`wins.py taste`).
+Every other goal: the draft tournament, 8 steps in `references/proof.md`
+(read it before any draft): references and the plain best effort, 3+ drafts,
+use it for real, judge (`judge.py pair`, both orders; a tie is not a win),
+Red team, critique loop, Ablate, taste. Fresh eyes come from `scripts/judge.py`
+(new headless contexts; no subagents needed; another CLI: `--runner`). Each
+step takes minutes; "no time" is not a reason to skip one.
 
-Every new best that passes the checker: bank it (`references/proof.md`), so a
-stop at any moment leaves the best measured version.
+Every new best that passes the checker: bank it (`python scripts/kit.py bank
+<label> "<numbers>" <files>`), so a stop at any moment leaves the best measured
+version. Before any step over 30 s, print its expected time; at 2x that, assume
+a bug and check.
 
 Go fast: batch tests and benchmarks in one command; parallel calls; slow runs
 in the background. 2-4 subagents may race routes or write drafts; no large
@@ -175,7 +159,8 @@ Stop when:
   after one more attempt at the next order. Other goals: the checker meets the
   target and the judges prefer the final over the plain best effort, the
   original and the reference in both orders (no measured reference: say so);
-- the race winner is within 1.25x of the floor; or
+- the race winner is within 1.25x of the floor;
+- the budget runs out: report the last banked best as it measured; or
 - a proven wall: 3 attempts in a row with no gain (under 5% or noise; critique
   rounds: no checker or judge gain), each a different route, plus a written
   reason (physical limit, I/O bound, hard limit). Far from target means change
@@ -192,7 +177,7 @@ Every run ends with this (one row per item; absolute numbers before and after):
 | Target | <delusional target> |
 | Achieved | <re-measured median (95% CI or range), or "not measured"> |
 | Measured by | <checker command; judges: votes per order> |
-| Guard | <every axis of every lens, size included, before → after; name each that got worse> |
+| Guard | <every axis of every lens, size included, before → after against its limit; name each breach> |
 | Frontier | <axes that trade: the non-dominated options, the one recommended; else "no trade-off"> |
 | Cause | <the change that made the gain, from the ablation> |
 | Real conditions | <the lens's field test and its result, or "not run"> |

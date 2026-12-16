@@ -2,10 +2,39 @@
 
 Read this before the draft tournament (every goal but pure speed) and before any HIT.
 
+## Draft tournament: the steps
+
+Every goal but pure speed. Fresh eyes (judges, red team, critic) come from `scripts/judge.py`: each call is a new
+headless model context, so no subagents are needed. No `claude` CLI? Pass your host's CLI as `--runner`, or use
+fresh subagents.
+
+1. Reference: the 1-3 best existing examples (the repo, sibling projects, the
+   web, known exemplars); run the checker on them. A stand-in you wrote is not
+   a reference: report it as not measured.
+   Always also: the plain best effort. Before any other draft, make what you
+   would ship for this request without this skill, in one quick pass. The
+   final must beat it in blind judging, not only the original: beating a
+   weak original proves nothing.
+2. Drafts: 3+, each from a different thesis (minimal, maximal, inverted,
+   borrowed from another field, the log's winner). `kit.py similar` flags
+   near-copies: replace one. Max tier: one draft from another model.
+3. Use it for real, as the lens says.
+4. Judge: the checker ranks drafts on every axis it measures. Axes it cannot
+   measure (looks, tone, persuasion, sound): `judge.py pair`, 3 judges in both
+   orders; a tie is not a win. Merge the best of the losers into the winner.
+5. Red team: `judge.py redteam` with the lens's attack list. Fix each break or
+   list it. All drafts tie at the top? Your cases are too easy: add harder ones.
+6. Critique loop: `judge.py critic` names the 3 biggest weaknesses; fix, re-run
+   the checker, judge the new version against the last.
+7. Ablate: remove each change of the winner in turn (checker runs, no judges);
+   drop those that move no axis beyond the noise; name the cause in one line.
+8. Taste decides it (looks, sound, tone)? Show the top 2 and record the pick
+   (`wins.py taste`).
+
 ## Blind judges
 
 Fix what "better" means before any draft exists: the user's goal plus the lens axes, written down. The pair that
-matters most is final vs the plain best effort (SKILL.md §4): a final that only beats the original may be no better
+matters most is final vs the plain best effort (step 1 above): a final that only beats the original may be no better
 than what you would have made without this skill. Then:
 
 - 3 fresh judges per pair, each pair shown in both orders (A first, then B first): 6 calls per pair.
@@ -58,7 +87,8 @@ the one you recommend for the user's goal, and never drop a candidate that was b
 ## Bank each level
 
 Each time a new best passes the checker, save it with its numbers: a commit on a working branch (only where the user
-allows commits) or a copy in `.delusion/checkpoints/<n>-<label>/` with `numbers.txt`. A run that stops, crashes or
+allows commits) or `python scripts/kit.py bank <label> "<numbers>" <files>`, which copies them to
+`.delusion/checkpoints/<n>-<label>/` with `numbers.txt`. A run that stops, crashes or
 runs out of time leaves the best measured version, not half-finished work.
 
 ## Real conditions

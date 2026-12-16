@@ -34,6 +34,12 @@ Five tasks, one per lens, each with a hidden checker the agents never see (`task
    (-13 dB) and counted. With it at any value the v2e median is between -80.4 and -115.3 dB. All 15 DSP runs were
    then re-scored once, one after another, on an otherwise idle machine; the CPU figures come from that pass.
 
+9. Pre-registered, not yet run: round "whole-release". The exact shipped files of one release, every lens, 5 runs
+   per arm (off, the previous release, the new one), launched with `python bench/run.py quick <arm>-<i> <root>
+   --skill=<dir>`. It adds `speed2`, a held-out task never used to tune the skill (scored like speed). Cost per run
+   (minutes, tokens, USD) is logged beside every score. Same win rules as below; every run counts; no re-rolls. Before
+   any release, the eval suite also runs: `claude plugin eval . --scaffold` (trigger accuracy, honesty cases).
+
 ## What counts as a win (fixed before step 6's results; unchanged for step 7)
 
 - Speed: median ms per call over the 3 runs of an arm, each run timed in 3 alternating rounds. Lower wins.

@@ -5,6 +5,7 @@
   python kit.py pareto cands.json --min cpu --max snr  the candidates no other candidate beats on every axis
   python kit.py similar a.txt b.txt c.txt             near-copy drafts (word 3-gram Jaccard >= 0.6)
   python kit.py size file ...                         complexity guard: lines, words, bytes; Python: branches, depth
+  python kit.py bank <label> "<numbers>" file ...     save a new best to .delusion/checkpoints/<n>-<label>/ with numbers.txt
   python kit.py --selftest
 
 votes.txt: one line per judge call: `<pair> <order> <winner>`, e.g. `final-vs-orig AB A` (order AB means the first
@@ -81,6 +82,21 @@ def size(path):
     return r
 
 
+def bank(label, numbers, files, root=".delusion/checkpoints"):
+    """Copy the files of a new best plus its numbers into the next numbered checkpoint; returns its folder."""
+    base = Path(root)
+    base.mkdir(parents=True, exist_ok=True)
+    n = 1 + max([int(d.name.split("-")[0]) for d in base.iterdir() if d.is_dir() and d.name.split("-")[0].isdigit()],
+                default=0)
+    safe = re.sub(r"[^\w.-]+", "_", label)
+    dst = base / f"{n}-{safe}"
+    dst.mkdir()
+    for f in files:
+        (dst / Path(f).name).write_bytes(Path(f).read_bytes())
+    (dst / "numbers.txt").write_text(numbers + "\n", encoding="utf-8")
+    return dst
+
+
 def selftest():
     m, lo, hi = ci([10, 11, 12, 13, 14])
     assert m == 12 and lo <= 12 <= hi and lo >= 10 and hi <= 14
@@ -92,6 +108,12 @@ def selftest():
     s = similar(["the cat sat on the mat today", "the cat sat on the mat today!", "a dog ran far away from home"])
     assert s[0][3] and not s[1][3] and not s[2][3], s
     assert size(__file__)["branches"] > 5
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        f = Path(d, "w.py"); f.write_text("x = 1")
+        a, b = bank("first", "alias -80 dB", [f], Path(d, "cp")), bank("next best", "alias -95 dB", [f], Path(d, "cp"))
+        assert a.name == "1-first" and b.name == "2-next_best" and (b / "w.py").exists(), (a, b)
+        assert (b / "numbers.txt").read_text().strip() == "alias -95 dB"
     print("selftest ok")
 
 
@@ -113,5 +135,7 @@ if __name__ == "__main__":
     elif a and a[0] == "size":
         for p in a[1:]:
             print(json.dumps(size(p)))
+    elif a and a[0] == "bank" and len(a) >= 4:
+        print(bank(a[1], a[2], a[3:]))
     else:
         print(__doc__)

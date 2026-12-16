@@ -28,9 +28,16 @@ if (existsSync(skillPath)) {
     need(new RegExp(`^## \\d+\\. ${h}`, 'm').test(s), `section "${h}" missing`)
   need(s.includes('Using /delusion'), 'auto-invoke announcement missing')
   need(/3 attempts in a row/.test(s), 'stop rule count missing')
-  for (const k of ['Lens:', 'Reference:', 'Tier:', 'Reading:', '| Guard |', '| Steps |', '| Frontier |', '| Cause |',
-    '| Real conditions |', 'wins.py', 'judge.py', 'kit.py', 'Red team', 'Ablate', 'bank it', 'a tie is not a win'])
+  for (const k of ['Lens:', 'Reference:', 'Tier:', 'Reading:', 'Guards:', 'Budget:', '| Guard |', '| Steps |', '| Frontier |',
+    '| Cause |', '| Real conditions |', 'wins.py', 'judge.py', 'kit.py bank', 'Red team', 'Ablate', 'bank it', 'a tie is not a win'])
     need(s.includes(k), `v2 element "${k}" missing`)
+  const proof = readFileSync('skills/delusion/references/proof.md', 'utf8')
+  for (const k of ['plain best effort', 'judge.py pair', 'judge.py redteam', 'judge.py critic', 'Ablate', 'wins.py taste'])
+    need(proof.includes(k), `proof.md tournament step "${k}" missing`)
+  // a stale install shows in the target block: the version there must match the release
+  need(s.includes(`Skill:     delusion ${plugin?.version}`), `SKILL.md target block must say "delusion ${plugin?.version}"`)
+  const tag = process.env.GITHUB_REF?.match(/^refs\/tags\/v(.+)$/)?.[1]
+  need(!tag || tag === plugin?.version, `tag v${tag} does not match plugin.json ${plugin?.version}`)
 }
 const D = 'skills/delusion/'
 for (const f of ['README.md', 'LICENSE', 'assets/cover.png', ...['references/lenses.md', 'references/race.md', 'references/proof.md',

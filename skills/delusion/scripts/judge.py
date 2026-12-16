@@ -49,10 +49,12 @@ def pair(a, b, goal, axes, evidence, name, n, votes, runner):
         jobs += [(order, prompt)] * n
     with ThreadPoolExecutor(min(6, len(jobs))) as ex:
         outs = list(ex.map(lambda j: call(runner, j[1], dirs), jobs))
-    lines = []
+    lines, dropped = [], {"AB": 0, "BA": 0}
     for (order, _), out in zip(jobs, outs):
-        m = re.search(r"\b([XY])\b", out)
+        first = next((l for l in out.strip().splitlines() if l.strip()), "")
+        m = re.fullmatch(r"\W*([XY])\W*", first.strip())  # the verdict is the first line only
         if not m:
+            dropped[order] += 1  # timeout, error or no clear verdict: an abstention, never a silent skip
             continue
         shown_first_won = m.group(1) == "X"
         # map back to A/B: in order AB, X is A; in BA, X is B
@@ -60,7 +62,13 @@ def pair(a, b, goal, axes, evidence, name, n, votes, runner):
         lines.append(f"{name} {order} {winner}")
     with open(votes, "a", encoding="utf-8") as f:
         f.write("".join(l + "\n" for l in lines))
-    return kit.judges(lines)[name] if lines else {"verdict": "no votes", "raw": outs[:1]}
+    res = kit.judges(lines).get(name, {"verdict": "no votes", "raw": outs[:1]})
+    res["dropped"] = dropped
+    quorum = n // 2 + 1  # each order needs a majority of the judges asked, not of those that answered
+    short = {o: n - d for o, d in dropped.items() if n - d < quorum}
+    if short:
+        res["verdict"], res["note"] = "no verdict", f"too few valid votes per order (need {quorum} of {n}): {short}"
+    return res
 
 
 def single(kind, path, goal, evidence, attacks, runner):
@@ -84,6 +92,14 @@ def selftest():
         v = pair(str(g), str(bd), "goal", "axes", [], "t", 2, str(Path(d, "v.txt")), fake)
         assert v["verdict"] == "A", v  # the fake prefers whichever file path containing 'good' is listed first
         assert len(Path(d, "v.txt").read_text().splitlines()) == 4
+        chatty = f"{py} -c \"print('Comparing X and Y.'); print('Y')\""  # verdict on line 2: not the first line
+        assert pair(str(g), str(bd), "goal", "axes", [], "c", 3, str(Path(d, "c.txt")), chatty)["verdict"] == "no verdict"
+        lossy = f"{py} -c \"print('')\""  # every judge times out or returns nothing
+        half = f"{py} -c \"import sys; t=sys.stdin.read(); print('X' if t.find('good') < t.find('bad') else '')\""
+        v = pair(str(g), str(bd), "goal", "axes", [], "h", 3, str(Path(d, "h.txt")), half)  # BA order all fail
+        assert v["verdict"] == "no verdict" and v["dropped"] == {"AB": 0, "BA": 3}, v
+        v = pair(str(g), str(bd), "goal", "axes", [], "l", 3, str(Path(d, "l.txt")), lossy)
+        assert v["verdict"] == "no verdict" and v["dropped"] == {"AB": 3, "BA": 3}, v
     print("selftest ok")
 
 
