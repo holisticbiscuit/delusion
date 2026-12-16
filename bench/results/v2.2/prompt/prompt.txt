@@ -1,0 +1,17 @@
+Extract action items from the meeting notes below. Return ONLY a JSON array — no other text.
+
+Each element: {"owner": "Name" or null, "task": "short description", "due": "YYYY-MM-DD" or null}
+
+Rules:
+- Only future/open tasks. Ignore completed work ("already", "finished").
+- Multiple owners ("A and B to do X") → one object per person.
+- Use null for unknown owner or due, never "TBD"/"Unassigned"/"N/A".
+- Resolve relative dates from the meeting date. "Next [day]" means the first occurrence of that day AFTER the meeting date. Count forward day by day: if the meeting is Friday and the deadline is "next Wednesday", that is 5 days later.
+- "End of [month]" → last day of that month.
+- No action items → []
+
+Example:
+Input: "Meeting 2026-01-12 (Monday). Kim will draft the spec by next Thursday. The team reviewed last sprint's results."
+Output: [{"owner": "Kim", "task": "draft the spec", "due": "2026-01-15"}]
+
+{notes}

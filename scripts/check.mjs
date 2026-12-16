@@ -29,7 +29,8 @@ if (existsSync(skillPath)) {
   need(s.includes('Using /delusion'), 'auto-invoke announcement missing')
   need(/3 attempts in a row/.test(s), 'stop rule count missing')
   for (const k of ['Lens:', 'Reference:', 'Tier:', 'Reading:', 'Guards:', 'Budget:', '| Guard |', '| Steps |', '| Frontier |',
-    '| Cause |', '| Real conditions |', 'wins.py', 'judge.py', 'kit.py bank', 'Red team', 'Ablate', 'bank it', 'a tie is not a win'])
+    '| Cause |', '| Real conditions |', 'wins.py', 'judge.py', 'kit.py bank', 'Red team', 'Ablate', 'bank it', 'a tie is not a win',
+    'references/wrap.md', 'Host:', '| Worse |', '| Host |', 'Score:', 'kit.py state', 'judge.py user', '--runner2'])
     need(s.includes(k), `v2 element "${k}" missing`)
   const proof = readFileSync('skills/delusion/references/proof.md', 'utf8')
   for (const k of ['plain best effort', 'judge.py pair', 'judge.py redteam', 'judge.py critic', 'Ablate', 'wins.py taste'])
@@ -40,7 +41,7 @@ if (existsSync(skillPath)) {
   need(!tag || tag === plugin?.version, `tag v${tag} does not match plugin.json ${plugin?.version}`)
 }
 const D = 'skills/delusion/'
-for (const f of ['README.md', 'LICENSE', 'assets/cover.png', ...['references/lenses.md', 'references/race.md', 'references/proof.md',
+for (const f of ['README.md', 'LICENSE', 'assets/cover.png', ...['references/lenses.md', 'references/race.md', 'references/proof.md', 'references/wrap.md',
   'scripts/race.py', 'scripts/check_report.py', 'scripts/kit.py', 'scripts/wins.py', 'scripts/judge.py', 'scripts/promptlab.py',
   'checkers/web_check.mjs', 'checkers/dsp_check.py', 'checkers/reader_quiz.py'].map(f => D + f)]) need(existsSync(f), `${f} missing`)
 

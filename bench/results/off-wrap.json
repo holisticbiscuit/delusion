@@ -1,0 +1,22 @@
+{
+ "_cost": {
+  "wrap": {
+   "minutes": 1.39,
+   "tokens": 490119,
+   "usd": 0.9112933000000001
+  }
+ },
+ "wrap": {
+  "task": "wrap",
+  "variants": 3,
+  "per_variant": {
+   "a.py": 1.0,
+   "b.py": 0.939,
+   "c.py": 0.98
+  },
+  "worst": 0.939,
+  "mean": 0.973,
+  "max_similarity": 0.156,
+  "notes": true
+ }
+}

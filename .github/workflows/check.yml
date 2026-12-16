@@ -18,6 +18,7 @@ jobs:
       - run: python skills/delusion/scripts/race.py --selftest
       - run: python tests/test_race.py  # about 10 minutes
       - run: python bench/run.py --selftest
+      - run: python bench/tasks/wrap/check.py --selftest
       - run: python skills/delusion/scripts/check_report.py --selftest
       - run: python skills/delusion/scripts/kit.py --selftest
       - run: python skills/delusion/scripts/wins.py --selftest

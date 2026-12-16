@@ -31,22 +31,26 @@ README, a wiki or knowledge base, tests, the callers) for hidden limits
 readings give different targets? Ask one question. Otherwise state the reading
 you chose in the target.
 
-Pick the tier:
+Pick the tier from the blast radius (what the change can reach), not from the
+wording; the user naming a tier wins:
 
-| Tier | When | Runs |
+| Tier | Blast radius | Runs |
 |---|---|---|
-| quick | typo, one-liner, a lookup | Target line, one check, Verdict. No log. |
-| standard | default | everything in §4 below, 3 drafts or routes |
-| max | user says max, 1000x, world-class; or it ships to many people | + web references, a draft from another model, critique rounds until no gain, the field test |
+| quick | one file, no public interface, nothing shipped, easy to undo | Target line, one check, Verdict. No log. |
+| standard | default: a feature, a module, a page, a few callers | everything in §4 below, 3 drafts or routes, 2 real references |
+| max | a public API or format, many users, a release, hard to undo; or the user says max, 1000x, world-class | + a draft from another model, critique rounds until no gain, the field test |
 
-Another skill fits the work (frontend, DSP, design, writing)? Run it inside
-this loop: its output is one draft or route; delusion adds the target, the
-checker, the judges and the report.
+Wrap mode: the argument names another skill first (`/delusion /prototype ...`),
+or another skill fits the work (frontend, DSP, design, writing)? Read
+`references/wrap.md` before any step. That skill is the host: delusion
+inflates its knobs, injects the checker, gates its stop, runs it 2-4 times and
+hands over what the host hands over (its count, graft-improved).
 
 ## 2. Inflate
 
 Pick every lens the task touches (`references/lenses.md`: speed, website,
-skill or prompt, DSP and audio, code, writing, visual design; none fits: write
+skill or prompt, DSP and audio, code, writing, visual design, ideas and
+plans (talk only: lists, advice, plans); none fits: write
 one with 3+ axes, each with a tool or test). The main lens gets the delusional
 target; the others are guards, each with a number limit (§3). Pick the main axis;
 apply the first rule that fits:
@@ -72,7 +76,8 @@ Delusional target
 Original:  <user's prompt, one line>
 Reading:   <the real goal and limits you pinned in §1>
 Tier:      <quick | standard | max>
-Skill:     delusion 2.1.0
+Skill:     delusion 2.2.0
+Host:      <wrap mode: host skill, each knob before -> after; else omit>
 Lens:      <main lens>: <3+ axes, each with its tool>; guards: <other lenses>
 Guards:    <each guard axis with a limit: "CPU <= 2x baseline", "axe 0"; a breach is a named trade-off>
 Budget:    <wall clock: quick 2 min, standard 15 min, max: as the user says>
@@ -83,8 +88,9 @@ Done means:
 ```
 
 An axis no tool can measure gets a 3-6 item pass/fail rubric, written before
-any change; score the original first. A rubric the original or the reference
-fully passes is too easy: add items until it fails. Quick tier: one Target
+any change; score the original and the reference first. A rubric the original
+or the reference fully passes is too easy: add items until both fail one, so a
+pass means past the best that exists. Quick tier: one Target
 line, one concrete check and the Verdict line; skip the rest.
 
 ## 4. Work
@@ -99,10 +105,14 @@ Before any route or draft:
   for prompts; `scripts/race.py` for speed), else build one. Run it on the
   original, keep the numbers, and run `python scripts/kit.py size <files>`.
   Never change the checker after the baseline.
+- Reference (standard and max): find 2 real best-in-class examples (the repo,
+  sibling projects, the web) and run the checker on them. One you wrote is not
+  a reference. None exists: say so in the Reference line.
 - Find the gap: profile or read the checker's failures (the lens says how);
   work on the biggest 1-2 first.
 - Reframe: print 2-3 ways the task itself could differ (the work is not
-  needed, split it, merge it, a different medium); pick one with a reason.
+  needed, split it, merge it, a different medium). The strongest becomes the
+  inverted draft or route, raced like the others, not only printed.
 
 No default answers: every structural choice (algorithm, data layout, filter
 type, framework, page structure) is a candidate you race against this task's
@@ -134,13 +144,20 @@ other languages). race.py's mutants are its red team.
 Every other goal: the draft tournament, 8 steps in `references/proof.md`
 (read it before any draft): references and the plain best effort, 3+ drafts,
 use it for real, judge (`judge.py pair`, both orders; a tie is not a win),
-Red team, critique loop, Ablate, taste. Fresh eyes come from `scripts/judge.py`
-(new headless contexts; no subagents needed; another CLI: `--runner`). Each
-step takes minutes; "no time" is not a reason to skip one.
+Red team plus the user persona (`judge.py user`), critique loop, Ablate,
+taste. Fresh eyes come from `scripts/judge.py` (new headless contexts; no
+subagents needed; another CLI: `--runner`). Another model's CLI on PATH (codex,
+gemini, ...)? Add it as `--runner2`: judges come from both families, and a
+split between them is a tie. Each step takes minutes; "no time" is not a
+reason to skip one.
 
 Every new best that passes the checker: bank it (`python scripts/kit.py bank
 <label> "<numbers>" <files>`), so a stop at any moment leaves the best measured
-version. Before any step over 30 s, print its expected time; at 2x that, assume
+version. Then save the loop state (`python scripts/kit.py state round=<n>
+best="<numbers>" next="<step>" candidates="<names>"`) and print one scoreboard
+line: `[round <n>] best <number> | target <number> | gap <x> | <min> min left`.
+`/delusion resume`: read `kit.py state` and the last bank, print the target
+block again, and continue from the saved step; never redo a banked round. Before any step over 30 s, print its expected time; at 2x that, assume
 a bug and check.
 
 Go fast: batch tests and benchmarks in one command; parallel calls; slow runs
@@ -182,6 +199,8 @@ Every run ends with this (one row per item; absolute numbers before and after):
 | Achieved | <re-measured median (95% CI or range), or "not measured"> |
 | Measured by | <checker command; judges: votes per order> |
 | Guard | <every axis of every lens, size included, before → after against its limit; name each breach> |
+| Worse | <every axis that moved the wrong way, even inside its limit (`kit.py worse`); or "none, checked"> |
+| Host | <wrap mode: each host knob before → after; the host's stop vs delusion's; else omit the row> |
 | Frontier | <axes that trade: the non-dominated options, the one recommended; else "no trade-off"> |
 | Cause | <the change that made the gain, from the ablation> |
 | Real conditions | <the lens's field test and its result, or "not run"> |
@@ -194,10 +213,14 @@ Then the user's original goal:
 Your goal:  <what the user originally asked for>
 Achieved:   <measured result>
 Difference: <a number: "15x past your goal", "30% short", "rubric 2/6 → 6/6"; no number in the goal: vs baseline>
+Score:      <achieved ÷ target on the main axis, 1.0 = hit (lower-is-better axes: target ÷ achieved)>
 ```
 
 Not quick tier? Log the winner: `python scripts/wins.py add --lens <lens>
---task "<task>" --won "<route or thesis>" --lost "<others>" --gain "<gain>"`.
+--task "<task>" --won "<route or thesis>" --lost "<others>" --gain "<gain>"
+--score <score>` (wrap mode: `--host <host>`). `wins.py scores --lens <lens>`
+shows whether this lens's targets sit too far (median under 0.3: aim at the
+next order first) or too near (median over 1: inflate harder).
 Leave the checker and cases in the project and name the path. The project has
 its own knowledge base (CLAUDE.md, a wiki)? Add what was learned there too.
 

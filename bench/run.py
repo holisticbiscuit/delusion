@@ -6,6 +6,7 @@
 
   python bench/run.py agent <arm> <root> [--skill=<dir>] [--tasks=..]  one headless `claude -p` agent per task (in
                                              parallel), brief from brief.md; logs minutes, tokens and cost per task
+  python bench/run.py gate <new,..> <old,..>         release gate: exit 1 if the new arms lose any task (medians)
   python bench/run.py quick <arm> <root> [--skill=<dir>] [--vs=v2.0,off]  prepare + agent + check, then one table of
                                              every score and its cost against the --vs arms (minutes depend on the arm; web is judged separately)
 
@@ -17,8 +18,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TASKS = ["speed", "dsp", "web", "prompt", "writing", "speed2"]  # speed2: held out, never used for tuning
-DELIVERABLE = {"speed": "pairs.py", "dsp": "saturator.py", "web": "index.html", "prompt": "prompt.txt", "writing": "README.md", "speed2": "subarrays.py"}
+TASKS = ["speed", "dsp", "web", "prompt", "writing", "speed2", "wrap"]  # speed2: held out, never used for tuning
+# wrap: /delusion wrapping a host skill (start/host/SKILL.md); checker written before the v3 skill edits
+DELIVERABLE = {"speed": "pairs.py", "dsp": "saturator.py", "web": "index.html", "prompt": "prompt.txt", "writing": "README.md", "speed2": "subarrays.py",
+               "wrap": "variants"}
 
 
 def prepare(arm, root):
@@ -38,7 +41,11 @@ def check(root, arms, tasks=TASKS):
             src = Path(root) / arm / t
             keep = HERE / "results" / arm / t
             keep.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src / DELIVERABLE[t], keep / DELIVERABLE[t])  # only the deliverable: work files hold local paths
+            d = src / DELIVERABLE[t]  # only the deliverable: work files hold local paths
+            if d.is_dir():
+                shutil.copytree(d, keep / DELIVERABLE[t], dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
+            elif d.exists():
+                shutil.copy2(d, keep / DELIVERABLE[t])
             args = [sys.executable, str(HERE / "tasks" / t / "check.py"), str(src)]
             if t == "web":
                 args.append(str(HERE / "results" / arm / "shots"))
@@ -110,7 +117,38 @@ def agent(arm, root, tasks=TASKS, skill=None, runner=None):
     return costs
 
 
-MAIN = {"speed": "median_s", "dsp": "alias_db", "web": "axe_serious", "prompt": "f1", "writing": "false_claims", "speed2": "median_s"}
+MAIN = {"speed": "median_s", "dsp": "alias_db", "web": "axe_serious", "prompt": "f1", "writing": "false_claims", "speed2": "median_s",
+        "wrap": "worst"}
+# release gate: direction of each main number and the margin a new release may lose by before it counts as a loss
+GATE = {"speedup": ("max", 0.10), "alias_db": ("min", 3.0), "axe_serious": ("min", 0), "f1": ("max", 0.02),
+        "false_claims": ("min", 0), "worst": ("max", 0.02)}
+
+
+def gate(new, old, tasks=TASKS):
+    """Release gate (CI-safe, no model calls): new and old are lists of arm names; each task compares the medians of
+    the main number over each side's arms. Returns the losses; a task missing on either side is skipped and named."""
+    import statistics
+    key = lambda t: "speedup" if MAIN[t] == "median_s" else MAIN[t]  # timings: the ratio to the baseline timed in the
+    # same session, since raw seconds move with the machine's load from day to day
+
+    def med(arms, t):
+        xs = []
+        for arm in arms:
+            f = HERE / "results" / f"{arm}.json"
+            r = (json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}).get(t, {})
+            if isinstance(r.get(key(t)), (int, float)):
+                xs.append(r[key(t)])
+        return statistics.median(xs) if xs else None
+    losses, skipped = [], []
+    for t in tasks:
+        a, b = med(new, t), med(old, t)
+        if a is None or b is None:
+            skipped.append(t); continue
+        way, margin = GATE[key(t)]
+        worse = (a < b * (1 - margin) if key(t) == "speedup" else a < b - margin) if way == "max" else a > b + margin
+        if worse:
+            losses.append(f"{t}: {key(t)} {a:.4g} vs {b:.4g}")
+    return losses, skipped
 
 
 def table(arms):
@@ -132,6 +170,17 @@ def selftest():
     assert cost_of("", 30) == {"minutes": 0.5, "tokens": None, "usd": None}
     with tempfile.TemporaryDirectory() as d:
         assert "SKILL.md" in brief("x", d, "speed", "/s") and "SKILL.md" not in brief("off", d, "speed", None)
+    r = HERE / "results"
+    fake = {"_gt_new": {"speed": {"speedup": 95}, "wrap": {"worst": 0.9}, "dsp": {"alias_db": -80}},
+            "_gt_old": {"speed": {"speedup": 100}, "wrap": {"worst": 0.95}, "dsp": {"alias_db": -90}}}
+    try:
+        for k, v in fake.items():
+            (r / f"{k}.json").write_text(json.dumps(v), encoding="utf-8")
+        losses, skipped = gate(["_gt_new"], ["_gt_old"], ["speed", "wrap", "dsp", "web"])
+        assert [x.split(":")[0] for x in losses] == ["wrap", "dsp"] and skipped == ["web"], (losses, skipped)
+    finally:
+        for k in fake:
+            (r / f"{k}.json").unlink(missing_ok=True)
     print("selftest ok")
 
 
@@ -147,6 +196,10 @@ if __name__ == "__main__":
     if pos[0] == "quick":
         prepare(pos[1], pos[2]); agent(pos[1], pos[2], tasks, opt("skill")); check(pos[2], [pos[1]], tasks)
         table([pos[1], *opt("vs", "v2.0,off").split(",")]); sys.exit(0)
+    if pos[0] == "gate":  # python bench/run.py gate v3-1,v3-2 v2.0,v2  -> exit 1 if the new release loses a task
+        losses, skipped = gate(pos[1].split(","), pos[2].split(","), tasks)
+        print("\n".join(["LOSS " + x for x in losses] + [f"skipped (no score on one side): {', '.join(skipped)}"] * bool(skipped))
+              or "gate ok"); sys.exit(1 if losses else 0)
     if pos[0] == "table":
         table(pos[1:]); sys.exit(0)
     {"prepare": lambda: prepare(sys.argv[2], sys.argv[3]), "check": lambda: check(sys.argv[2], [a for a in sys.argv[3:] if not a.startswith("--tasks=")],

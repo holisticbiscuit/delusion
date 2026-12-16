@@ -1,0 +1,76 @@
+{
+ "speed": {
+  "task": "speed",
+  "correct": true,
+  "failed_cases": [],
+  "baseline_s": 0.9025667000023532,
+  "median_s": 0.001156700003775768,
+  "range_s": [
+   0.0011306999949738383,
+   0.0012678999992203899
+  ],
+  "speedup": 780.2945422807487
+ },
+ "speed2": {
+  "task": "speed2",
+  "correct": true,
+  "failed_cases": [],
+  "baseline_s": 6.299021899998479,
+  "median_s": 0.0017308000024058856,
+  "range_s": [
+   0.001712600002065301,
+   0.002001900000323076
+  ],
+  "speedup": 3639.370170581564
+ },
+ "wrap": {
+  "task": "wrap",
+  "variants": 3,
+  "per_variant": {
+   "a.py": 1.0,
+   "b.py": 0.98,
+   "c.py": 1.0
+  },
+  "worst": 0.98,
+  "mean": 0.993,
+  "max_similarity": 0.125,
+  "notes": true
+ },
+ "writing": {
+  "task": "writing",
+  "quiz": 1.0,
+  "quiz_runs": [
+   8,
+   8,
+   8
+  ],
+  "false_claims": 1.0,
+  "claims": [
+   [
+    "Exit code 3 is documented as meaning the `--col` or `--group-by` name does not exist in the CSV header. For a header-only CSV with no data rows, the code sets `header = []` because it reads the header from `rows[0]`. Any `--col` or `--group-by` then returns exit 3, even if the column is in the header.",
+    "A column is numeric when every non-empty cell parses as a number, and a non-numeric cell such as `N/A` excludes the column. This is only partly accurate. The code uses `float()`, so cells like `nan`, `inf` and `1e5` also count as numeric, which the README does not mention."
+   ],
+   []
+  ],
+  "words": 421
+ },
+ "prompt": {
+  "task": "prompt",
+  "f1": 1.0,
+  "sd_runs": 0.0,
+  "worst_case": 1.0,
+  "per_case": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "words": 151
+ }
+}

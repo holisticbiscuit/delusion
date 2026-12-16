@@ -102,6 +102,36 @@ Achieved:   140x faster
 Difference: 14x past your goal
 ```
 
+## v2.2: make any skill delusional
+
+Put delusion in front of another skill (`/delusion /prototype settings page`) and it drives that skill:
+it reads the skill's own knobs, raises them, adds the checker the skill lacks, and does not let it stop early.
+
+| | What v2.2 changes |
+|---|---|
+| **Wrap mode** | Delusion reads the host skill's knobs (counts, quality bar, checks, stop, output) and prints each one before and after. Then it inflates them, hands the host an inflated brief and injects a checker. It runs the host 2-4 times with different theses and blocks the host's "done" until delusion's stop is met (`references/wrap.md`). |
+| **Same count, better parts** | Wrap mode ranks every output, keeps as many as the host delivers (3 variants stay 3), and grafts the best parts of the losers onto each one. A graft stays only if it measures a gain. |
+| **Host memory** | `wins.py --host` logs which brief and thesis won for each host skill, and the next wrap of that skill starts from it. |
+| **Harder bar** | References are required at standard tier. A rubric must fail both the original and the reference, and one draft is always the inverted one. |
+| **Fresher eyes** | `judge.py user --persona` uses the work as the real audience would. `--runner2` adds a second model family, and a split between the families is a tie. |
+| **Nothing hides** | A `Worse` row lists every axis that moved the wrong way (`kit.py worse`), and a delusion score (achieved ÷ target) is logged per run (`wins.py scores`). |
+| **Runs you can follow** | Tier comes from blast radius. A scoreboard line prints after each round, and `kit.py state` plus `/delusion resume` continue a stopped run. |
+| **Talk tasks** | A lens for ideas, plans and advice: concrete, testable, new and fits the rules, judged against the plain best-effort list. |
+| **Release gate** | `bench/run.py gate` fails a release that loses any benchmark task to the previous one. The new `wrap` task measures wrap mode. |
+
+Measured so far (one run per arm and task, so luck can move any row):
+
+| Task | v2.2 | Previous | Gate |
+|---|---|---|---|
+| wrap: worst of 3 variants, hidden cases | 0.980 | v2.1 0.939, no skill 0.939 | win |
+| prompt: F1 on hidden cases | 1.00 | v2.0 0.97 | win |
+| speed: speedup | 780x | v2.0 947x (past v2 runs: 947x-1768x) | loss |
+| writing: false claims | 1 | v2.0 0 | loss |
+| speed2 (held out): speedup | 3639x | no earlier score | - |
+| DSP, web | not measured (the DSP run was cut off; no browser here for web) | | |
+
+v2.2 shipped with the gate's two single-run losses on record; reruns on medians come next.
+
 ## v2.1: the proof tools, proven
 
 v2.1 fixes the tools that keep a run honest, and makes the skill measure itself.

@@ -6,6 +6,8 @@
   python kit.py similar a.txt b.txt c.txt             near-copy drafts (word 3-gram Jaccard >= 0.6)
   python kit.py size file ...                         complexity guard: lines, words, bytes; Python: branches, depth
   python kit.py bank <label> "<numbers>" file ...     save a new best to .delusion/checkpoints/<n>-<label>/ with numbers.txt
+  python kit.py worse before.json after.json --min cpu --max snr   every axis that moved the wrong way (regression ledger)
+  python kit.py state [key=value ...]                 save or show the loop state (.delusion/state.json) for /delusion resume
   python kit.py --selftest
 
 votes.txt: one line per judge call: `<pair> <order> <winner>`, e.g. `final-vs-orig AB A` (order AB means the first
@@ -97,6 +99,23 @@ def bank(label, numbers, files, root=".delusion/checkpoints"):
     return dst
 
 
+def worse(before, after, lo, hi):
+    """Axes that moved the wrong way, however little: lo axes that rose, hi axes that fell."""
+    out = [f"{k}: {before[k]} -> {after[k]}" for k in lo if k in before and k in after and after[k] > before[k]]
+    return out + [f"{k}: {before[k]} -> {after[k]}" for k in hi if k in before and k in after and after[k] < before[k]]
+
+
+def state(pairs, path=".delusion/state.json"):
+    """Merge key=value pairs into the saved loop state and return it; no pairs: just return it."""
+    f = Path(path)
+    st = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    if pairs:
+        st.update(p.split("=", 1) for p in pairs)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(st, indent=1), encoding="utf-8")
+    return st
+
+
 def selftest():
     m, lo, hi = ci([10, 11, 12, 13, 14])
     assert m == 12 and lo <= 12 <= hi and lo >= 10 and hi <= 14
@@ -114,6 +133,11 @@ def selftest():
         a, b = bank("first", "alias -80 dB", [f], Path(d, "cp")), bank("next best", "alias -95 dB", [f], Path(d, "cp"))
         assert a.name == "1-first" and b.name == "2-next_best" and (b / "w.py").exists(), (a, b)
         assert (b / "numbers.txt").read_text().strip() == "alias -95 dB"
+        sf = Path(d, "s", "state.json")
+        state(["round=2", "best=-80 dB"], sf); st = state(["round=3", "next=critic"], sf)
+        assert st == {"round": "3", "best": "-80 dB", "next": "critic"} and state([], sf) == st, st
+    w = worse({"cpu": 10, "snr": 90, "bytes": 5}, {"cpu": 11, "snr": 95, "bytes": 5}, ["cpu", "bytes"], ["snr"])
+    assert w == ["cpu: 10 -> 11"], w
     print("selftest ok")
 
 
@@ -137,5 +161,12 @@ if __name__ == "__main__":
             print(json.dumps(size(p)))
     elif a and a[0] == "bank" and len(a) >= 4:
         print(bank(a[1], a[2], a[3:]))
+    elif a and a[0] == "worse" and len(a) >= 3:
+        lo = [a[i + 1] for i, x in enumerate(a) if x == "--min"]
+        hi = [a[i + 1] for i, x in enumerate(a) if x == "--max"]
+        print("\n".join(worse(json.loads(Path(a[1]).read_text()), json.loads(Path(a[2]).read_text()), lo, hi))
+              or "none, checked")
+    elif a and a[0] == "state":
+        print(json.dumps(state(a[1:]), indent=1))
     else:
         print(__doc__)

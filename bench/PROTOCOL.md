@@ -39,6 +39,14 @@ Five tasks, one per lens, each with a hidden checker the agents never see (`task
    --skill=<dir>`. It adds `speed2`, a held-out task never used to tune the skill (scored like speed). Cost per run
    (minutes, tokens, USD) is logged beside every score. Same win rules as below; every run counts; no re-rolls. Before
    any release, the eval suite also runs: `claude plugin eval . --scaffold` (trigger accuracy, honesty cases).
+10. Task `wrap` (v2.2, wrap mode), written with its checker before any v2.2 skill edit and not changed after: a
+   small host skill (`tasks/wrap/start/host/SKILL.md`, "build 3 variants") asked for 3 variants of
+   `parse_duration()`. Every arm follows the host skill; the skill arms also follow delusion, which wraps it. Arms:
+   off (host only), v2.1.0, v2.2.0.
+11. Release gate: `python bench/run.py gate <new arms> <old arms>` compares each task's median main number and exits 1
+   if the new release loses any task by more than its margin (speedup ratio 10%: raw seconds move with the machine from day to day; alias 3 dB, f1 and wrap 0.02, counts 0).
+   A release that fails the gate does not ship. CI runs the gate's selftest; the agent runs themselves stay local
+   (CI has no model CLI).
 
 ## What counts as a win (fixed before step 6's results; unchanged for step 7)
 
@@ -49,5 +57,7 @@ Five tasks, one per lens, each with a hidden checker the agents never see (`task
   pair of arms. Share of votes won. Every page must also pass the checker.
 - Prompt: Haiku F1 on 10 hidden cases, 3 reps per checker run, mean over all checker runs; worst case beside it.
 - README: false claims found by the fact check (lower wins); reader quiz beside it.
+- Wrap: the worst variant's pass rate on the hidden cases (`worst`, higher wins), median over runs. Beside it:
+  the number of variants, the mean, and `max_similarity` (0.6+ means two variants are near-copies).
 
 Re-measures re-run the checker on the same deliverable; they are not new agent runs.

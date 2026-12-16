@@ -16,14 +16,21 @@ fresh subagents.
    final must beat it in blind judging, not only the original: beating a
    weak original proves nothing.
 2. Drafts: 3+, each from a different thesis (minimal, maximal, inverted,
-   borrowed from another field, the log's winner). `kit.py similar` flags
-   near-copies: replace one. Max tier: one draft from another model.
+   borrowed from another field, the log's winner). One is always the inverted
+   draft: it breaks a rule the task takes for granted (it must be a page, one
+   function, a modal, synchronous), and it is judged like the others.
+   `kit.py similar` flags near-copies: replace one. Max tier: one draft from
+   another model.
 3. Use it for real, as the lens says.
 4. Judge: the checker ranks drafts on every axis it measures. Axes it cannot
    measure (looks, tone, persuasion, sound): `judge.py pair`, 3 judges in both
-   orders; a tie is not a win. Merge the best of the losers into the winner.
-5. Red team: `judge.py redteam` with the lens's attack list. Fix each break or
-   list it. All drafts tie at the top? Your cases are too easy: add harder ones.
+   orders; a tie is not a win. Merge the best of the losers into the winner
+   (wrap mode: into each of the host's N outputs, `references/wrap.md`).
+5. Red team: `judge.py redteam` with the lens's attack list. Then the user
+   persona: `judge.py user --persona "<the real audience, from the README or
+   CLAUDE.md>"` uses the work as that person would and names where they got
+   stuck, misread it or misused it. Fix each break or list it. All drafts tie
+   at the top? Your cases are too easy: add harder ones.
 6. Critique loop: `judge.py critic` names the 3 biggest weaknesses; fix, re-run
    the checker, judge the new version against the last.
 7. Ablate: remove each change of the winner in turn (checker runs, no judges);
@@ -45,6 +52,9 @@ than what you would have made without this skill. Then:
 - Calibrate once per run: one pair where one side is clearly worse (the original with its main flaw made worse). If
   the judges do not pick the better side, fix the brief before judging anything else.
 - Give judges the checker output, screenshots or transcripts, never the drafts' theses or which one is new.
+- Two model families: when another model's CLI is on PATH, pass it as `--runner2`; half the judges come from each.
+  `judge.py` reports both verdicts and their agreement; if the families disagree, the pair is a tie (one family
+  can prefer its own style).
 
 Judge brief: "Here are two versions, A and B, of <thing> for <user's goal>. What counts: <axes>. Order is random and
 says nothing about which is new. Evidence: <checker output, screenshots, transcripts>. Which better serves the goal?

@@ -103,3 +103,18 @@ depth). A win that doubles size for under 10% gain on the main axis loses.
 - Attack: the smallest size, greyscale, projected, colour-blind simulation.
 - Real conditions: render it at real sizes on the real medium.
 - Taste decides the last step: show the top 2 and record the pick (`scripts/wins.py taste`).
+
+## Ideas, plans and advice (talk only)
+
+- Axes, each scored per idea on a pass/fail rubric written before any draft: concrete (says what changes, where),
+  testable (names how to prove it helped), new (not already in the project or its docs: grep before you claim it),
+  fits the stated rules (the user's and the project's); plus coverage (every part of the ask has ideas; write the
+  parts down first) and the count asked.
+- Checker: the rubric per idea, `kit.py similar` against the plain best effort list (near-copies are not new), and
+  `judge.py pair` final vs the plain best effort list, both orders.
+- Find the gap: the rubric's failing items; the part of the ask with the fewest ideas.
+- Attack: an idea the project already does, vague verbs ("improve", "enhance"), ideas that conflict with a stated
+  rule or with each other, ideas nobody could test.
+- Real conditions: the user picks; the share of ideas accepted as written is the field number.
+- Reference: the best list, plan or advice that exists for the same question (the repo's issues, a public roadmap).
+- Reframes: fewer ideas, each built out; a plan with order and cost instead of a list; one prototype instead of talk.
