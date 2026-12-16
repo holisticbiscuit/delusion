@@ -1,12 +1,11 @@
 """Ten formerly slow functions, optimized by /delusion. Same signatures and results as reference.py."""
 from array import array
 from bisect import bisect_right
-from collections import Counter, deque
+from collections import Counter, defaultdict, deque
 from fractions import Fraction
 from itertools import accumulate, chain, repeat
 from math import isqrt
-from functools import reduce
-from operator import iadd, index
+from operator import index
 
 import numpy as np
 
@@ -65,12 +64,12 @@ _PI_N = 1 << 20
 _PI = _prime_count_table(_PI_N)  # _PI[k] = number of primes <= k; 4 MB, built once at import
 
 
-def count_primes(n):
+def _count_primes_general(n):
     n = index(n)  # reference's range(2, n) rejects floats the same way
     if n < 3:
         return 0
     if n <= _PI_N:
-        return _PI[n - 1]
+        return _T[n]
     h = n // 2  # odd-only sieve: slot i stands for 2i + 1
     sieve = bytearray([1]) * h
     sieve[0] = 0
@@ -81,6 +80,18 @@ def count_primes(n):
             s = p * p // 2
             sieve[s::p] = zeros[:(h - 1 - s) // p + 1]
     return sieve.count(1) + 1  # + 1 for the prime 2
+
+
+_T = array("I", [0])
+_T.extend(_PI)  # _T[n] = number of primes < n: a hit is one index, no n - 1
+del _PI  # _T replaces it, so memory stays 4 MB
+
+
+def count_primes(n):
+    try:
+        return _T[n] if n >= 0 else _count_primes_general(n)
+    except IndexError:  # past the table
+        return _count_primes_general(n)
 
 
 def word_freq(text):
@@ -166,6 +177,28 @@ _EQ_SAFE = {str, int, bool, bytes}  # hash/eq agree with == for these
 
 
 def lcs_len(a, b):
+    # two str: masks via str.translate + int(.., 2), stepping over the shorter string (LCS is symmetric)
+    if type(a) is not str or type(b) is not str:
+        return _lcs_len_general(a, b)
+    if len(a) > len(b):
+        a, b = b, a
+    m = len(b)
+    if not a:
+        return 0
+    chars = set(b)
+    if len(chars) > 24:  # many distinct chars: one translate per char stops paying
+        return _lcs_len_general(a, b)
+    r = b[::-1]
+    zero = dict.fromkeys(map(ord, chars), 48)  # "0" for every char of b, "1" for the one being masked
+    masks = {c: int(r.translate(zero | {ord(c): 49}), 2) for c in chars}
+    v = (1 << m) - 1
+    for mk in map(masks.get, a, repeat(0)):
+        u = v & mk
+        v = (v + u) | (v ^ u)
+    return m - (v & ((1 << m) - 1)).bit_count()
+
+
+def _lcs_len_general(a, b):
     # bit-parallel LCS (Allison-Dix / Hyyro): one big-int step per char of a
     m = len(b)
     if not a or not m:
@@ -190,6 +223,47 @@ def lcs_len(a, b):
 
 
 def anagram_groups(words):
+    # ASCII str words without NUL, 32+ of them: sort every word's letters at once in numpy
+    if type(words) not in (list, tuple) or len(words) < 32:
+        return _anagram_groups_general(words)
+    try:
+        s = "\0".join(words)
+    except TypeError:
+        return _anagram_groups_general(words)
+    n = len(words)
+    if s.count("\0") != n - 1 or not s.isascii():
+        return _anagram_groups_general(words)
+    b = np.frombuffer(s.encode(), np.uint8)
+    z = b == 0
+    idx = np.flatnonzero(~z)
+    wid = np.cumsum(z, dtype=np.int32)[idx]  # word id of each character
+    starts = np.zeros(n, np.int32)
+    starts[1:] = np.flatnonzero(z)
+    starts[1:] += 1
+    rank = idx - starts[wid]
+    L = int(rank.max()) + 1 if idx.size else 0
+    if L == 0:
+        return _anagram_groups_general(words)
+    m = np.zeros(L * n, np.uint8)  # row r holds the r-th char of every word, NUL padded
+    m[rank * n + wid] = b[idx]
+    m = m.reshape(L, n)
+    if L <= 10:  # sorting network across rows, vectorised over all words
+        t = np.empty(n, np.uint8)
+        for i in range(L):
+            for j in range(i + 1, L):
+                np.minimum(m[i], m[j], out=t)
+                np.maximum(m[i], m[j], out=m[j])
+                m[i] = t
+        m = np.ascontiguousarray(m.T)
+    else:
+        m = np.ascontiguousarray(np.sort(m.T, axis=1))  # the bytes view below needs contiguous rows
+    keys = m.view(f"S{L}").ravel().tolist()  # padding NULs sort first, so S's trailing-NUL strip never merges keys
+    dd = defaultdict(list)
+    deque(map(list.append, map(dd.__getitem__, keys), words), maxlen=0)
+    return list(dd.values())
+
+
+def _anagram_groups_general(words):
     words = words if isinstance(words, (list, tuple)) else list(words)
     try:
         keys = list(map(tuple, map(sorted, words)))
@@ -250,7 +324,9 @@ def flatten(nested):
     kinds = set(map(type, level))
     depth = 0
     while kinds == {list} and depth < 1000:  # a list that contains itself never ends: _flat raises RecursionError like the reference
-        level = reduce(iadd, level, [])  # list += sublist, looped in C
+        out = []
+        deque(map(out.extend, level), maxlen=0)  # extend per sublist, looped in C
+        level = out
         kinds = set(map(type, level))
         depth += 1
     if not any(issubclass(k, list) for k in kinds):

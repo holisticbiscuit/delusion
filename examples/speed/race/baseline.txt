@@ -1,0 +1,55 @@
+## dedupe
+incumbent              current          388 us         371 us - 401 us         512x  15.59x
+(floor)                                24.9 us
+(original)                              199 ms
+winner: incumbent  gap 15.59x floor  distinct correct routes: 1  (3 runs)
+## fib
+incumbent              current         85.5 ns       83.6 ns - 86.2 ns     331,201x   1.66x
+(floor)                                51.6 ns
+(original)                             28.3 ms
+winner: incumbent  gap 1.66x floor  distinct correct routes: 1  (3 runs)
+## count_primes
+incumbent              current         98.2 ns        91.8 ns - 102 ns   4,513,969x   1.90x
+(floor)                                51.6 ns
+(original)                              443 ms
+winner: incumbent  gap 1.90x floor  distinct correct routes: 1  (3 runs)
+## word_freq
+incumbent              current         1.25 ms       1.23 ms - 1.29 ms       2,020x  10.68x
+(floor)                                 117 us
+(original)                              2.53 s
+winner: incumbent  gap 10.68x floor  distinct correct routes: 1  (3 runs)
+## two_sum
+incumbent              current          144 us         144 us - 149 us       1,887x  25.46x
+(floor)                                5.66 us
+(original)                              272 ms
+winner: incumbent  gap 25.46x floor  distinct correct routes: 1  (3 runs)
+## matmul
+incumbent              current          882 us         868 us - 929 us         139x  12.97x
+(floor)                                  68 us
+(original)                              123 ms
+winner: incumbent  gap 12.97x floor  distinct correct routes: 1  (3 runs)
+## lcs_len
+incumbent              current          251 us         218 us - 267 us       4,974x 183.54x
+(floor)                                1.37 us
+(original)                              1.25 s
+winner: incumbent  gap 183.54x floor  distinct correct routes: 1  (3 runs)
+## anagram_groups
+incumbent              current          771 us         748 us - 787 us         779x 180.84x
+(floor)                                4.26 us
+(original)                              601 ms
+winner: incumbent  gap 180.84x floor  distinct correct routes: 1  (3 runs)
+## moving_average
+incumbent              current      WRONG: ['([0.14482860560611943, 0.6974468089196163, 0.715873144295237', '([nan, 1.0, 2.0], 2)', '([0.36534462822088576, 0.907647881797592, 0.5117861566011693']
+(floor)                                 387 us
+(original)                             31.8 ms
+## flatten
+incumbent              current          906 us         854 us - 916 us           7x  19.14x
+(floor)                                47.3 us
+(original)                             6.22 ms
+winner: incumbent  gap 19.14x floor  distinct correct routes: 1  (3 runs)
+candidate              route            median                   range      vs orig     gap
+incumbent              current          543 us         534 us - 552 us          55x   1.37x
+(floor)                                 396 us
+(original)                             29.9 ms
+winner: incumbent  gap 1.37x floor  distinct correct routes: 1  (3 runs)
+NOT DONE: over 1.25x the floor with fewer than 3 routes raced

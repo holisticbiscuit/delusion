@@ -1,11 +1,11 @@
-empty call            0.0583 us
-dedupe              392.9842 us
-fib                   0.6325 us
-count_primes         41.6423 us
-word_freq          1603.8455 us
-two_sum             562.6630 us
-matmul             1161.5120 us
-lcs_len             280.7716 us
-anagram_groups      861.1985 us
-moving_average      562.4172 us
-flatten            1040.1340 us
+empty call            0.0575 us
+dedupe              380.2538 us
+fib                   0.6114 us
+count_primes         41.4473 us
+word_freq          1572.4990 us
+two_sum             573.5362 us
+matmul             1160.2230 us
+lcs_len             285.9232 us
+anagram_groups      894.7430 us
+moving_average      531.7176 us
+flatten            1010.1440 us

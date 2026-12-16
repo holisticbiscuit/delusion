@@ -1,0 +1,11 @@
+empty call            0.0557 us
+dedupe              342.2022 us   ref      164.4 ms            480x
+fib                   0.0761 us   ref       23.1 ms        303,005x
+count_primes          0.0672 us   ref      390.2 ms      5,810,201x
+word_freq          1331.0280 us   ref     2586.8 ms          1,943x
+two_sum             149.0060 us   ref      266.0 ms          1,785x
+matmul              883.8900 us   ref      122.6 ms            139x
+lcs_len             148.6453 us   ref     1165.4 ms          7,840x
+anagram_groups      483.1128 us   ref      471.5 ms            976x
+moving_average      458.5736 us   ref       24.7 ms             54x
+flatten             728.0220 us   ref        4.8 ms              7x

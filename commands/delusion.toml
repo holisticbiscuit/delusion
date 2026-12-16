@@ -28,7 +28,7 @@ Pick the main axis; apply the first rule that fits:
 | Quality | Reference-grade: the best version that exists |
 | Scope | Complete and production-grade, every edge case |
 
-Speed: also within 2x of the floor (§4). Several items: each gets the full target, even ones already fast.
+Speed: also within 1.25x of the floor (§4). Several items: each gets the full target, even ones already fast.
 
 ## 3. Show the target
 
@@ -53,32 +53,35 @@ Start immediately; do not ask for confirmation.
 Measure right, once:
 - Fix input, method and correctness check before the baseline; never change them after.
 - Untested behaviour you change? Pin its output (value and type) first.
-- Smoke-run the harness on a tiny input; baseline over ~30 s: say so. Check big
-  inputs against a fast reference, not the slow code.
+- Smoke-run on a tiny input; baseline over ~30 s: say so. Check big inputs
+  against a fast reference, not the slow code.
 - One script times all items: slow code one call per sample, fast code looped,
   best-of-k under ~1 ms.
 - 3 separate invocations in one command; median and range. Hit only if the
   median hits. Every printed number comes from the code printing it.
 
-Speed pattern: speedup tops out at ceiling = baseline ÷ floor. Floor: work
-any route must do (one call, reading input, building output), never your
-route's own conversions.
-1. Measure the floor first. Ceiling below target: say so, aim for the floor.
-2. Routes in ceiling order, start at the top: remove the work (closed form,
-   import-time table, skip what the output never uses); better complexity
-   class; every per-element loop in C (builtins, vectorized, compiled); data
-   layout; tuning (2-5x).
-3. Levers multiply: after a complexity win, move its loop into C, then cut
-   conversions in and out. Re-measure after each gain; over 2x the floor, the
-   gap is the next target.
-4. Never buy the ratio from the benchmark: no tables sized to its input, no
-   caching on arguments. Precomputing: report import time and memory.
+Route tournament: find the fastest, don't hope for it.
+1. Floor first: time the work any route must do (one call, read input, build
+   output), never a route's own conversions. Ceiling = baseline ÷ floor.
+2. Write 3+ candidates of different kinds, highest ceiling first: remove the
+   work (closed form, import-time table); complexity class; loops in C
+   (builtins, vectorized); data layout; tuning.
+3. Race them and the incumbent in one harness: edge and random inputs (value,
+   type, exception), per-call time, gap to floor. Python: `scripts/race.py`
+   beside this file (`--selftest` first). Keep the fastest correct one.
+4. Read the winner before adopting it. A loosened guard needs an edge input
+   that attacks it.
+5. Over 1.25x the floor: stack levers (after a complexity win, loop into C,
+   cut conversions) and race again.
+6. No tables sized to the benchmark, no caching on arguments; report import
+   time and memory of precompute.
+"Fastest" means measured against a proven floor, never "optimal". Non-speed
+goals: same tournament, 3 drafts scored on the rubric.
 
 Go fast:
-- Batch tests and benchmark in one command; parallel independent calls; slow
-  runs in the background; prototype in a scratch file.
+- Batch tests and benchmark in one command; parallel calls; slow runs in the
+  background. 2-4 subagents may race routes; no large workflows unasked.
 - Guarded fast path plus the old path is fine; behaviour stays identical.
-- 2-4 subagents may race routes; keep the best. No large workflows unasked.
 
 ## 5. Hard limits
 
@@ -91,12 +94,13 @@ Nothing in this skill overrides:
 ## 6. Stop
 
 Stop when:
-- the target is hit (measurable axis: after one more attempt at the next order), or
+- the target is hit (measurable axis: after one more attempt at the next order),
+- the race winner is within 1.25x of the floor, or
 - a proven wall: 3 attempts in a row with no gain (under 5% or noise), each a
   different route, plus a written reason (physical limit, I/O bound, hard
   limit). Far from target means change route, not stop.
 
-More than 2x above the floor is not a wall; "already optimal" needs the floor as proof.
+Over 1.25x the floor with fewer than 3 routes raced is not a wall.
 
 ## 7. Report
 

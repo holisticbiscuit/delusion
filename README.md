@@ -98,11 +98,15 @@ Difference: 14x past your goal
 ![Ten functions, aimed at 1000x](assets/results.png)
 
 Ten deliberately slow Python functions. The chart compares the first version with a speed example (v1.1)
-against the newest (v1.6), timed alternately in one session. Since v1.1, `count_primes()` got 408x faster,
-`fib()` 7.1x and `two_sum()` 3.3x; functions past 1000x went from 4 to 5. The v1.6 code is the v1.5 code,
-re-timed: the v1.6 floor check on `flatten()` put it at 1.14x its floor (extending every leaf list plus
-checking every leaf is not a list), so nothing changed. v1.3 aimed at 100x per function,
-v1.4 at 1000x on top of that.
+against the newest (v1.7), timed alternately in one session. v1.7 adds a mechanism on top of the prompt:
+`race.py`, a route tournament that checks every candidate against the original on edge and 300 random inputs,
+times it per call, and will not let a function stop above 1.25x its floor until 3+ different routes have raced.
+It is a second pass, so the gains below are not a clean test of the mechanism. Three agents raced
+the ten and four winners were adopted: `count_primes()` 1.32x, `lcs_len()` 1.36x and `anagram_groups()` 1.32x
+faster than v1.6 (ranges apart), `flatten()` 1.12x (inside the noise; unchanged `moving_average()` moved 1.25x); two race
+winners were rejected on review because they loosened a type guard, and one (`matmul()`) did not hold up in the
+final timing. None of the ten reached 1.25x its floor. Specs, candidates and race logs: [`examples/speed/race`](examples/speed/race).
+v1.3 aimed at 100x per function, v1.4 at 1000x on top of that.
 v1.5 ran again with *"speed up everything as much as possible"*, after a separate naive-`fib` run showed
 an import-time table beats the closed-form formula v1.4 used.
 
@@ -110,8 +114,8 @@ v1.5 made `count_primes()` 202x and `fib()` 1.6x faster again than v1.4, both by
 (F(0)..F(999), and a 4 MB prime-count table up to 2^20, built in about 6.5 ms). `fib(27)` now costs 84 ns, 1.4x an
 empty Python call. Inputs past the tables fall back to fast doubling and an odd-only sieve.
 
-Five of ten pass 1000x, from 1,616x to 4,345,494x. The other eight functions are unchanged from v1.4. Measured
-floors: `dedupe()` runs at `dict.fromkeys` speed (1.0x), `matmul()` 1.9x and `moving_average()` 1.8x above the cost
+In v1.5, five of ten passed 1000x, from 1,616x to 4,345,494x. The other eight functions were unchanged from v1.4.
+Floors then were measured against each route's own work, looser than v1.7's ledger in `examples/speed/race`: `dedupe()` runs at `dict.fromkeys` speed (1.0x), `matmul()` 1.9x and `moving_average()` 1.8x above the cost
 of moving data into numpy and back, `two_sum()` 2.1x above building a set of the input. Routes tried without a gain:
 numpy `unique` for `word_freq()` (4x slower), numpy-sorted keys for `anagram_groups()` (10% faster, not worth the
 guards), a dict scan for `two_sum()` (2.4x slower). `flatten()`'s list concatenation alone takes 2/3 of its time.

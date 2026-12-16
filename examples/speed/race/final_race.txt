@@ -1,0 +1,82 @@
+## dedupe
+incumbent              current          428 us         382 us - 468 us         492x  15.04x
+scatter                layout           579 us         575 us - 629 us         363x  20.35x
+sorted                 remove-work      691 us         681 us - 692 us         304x  24.29x
+(floor)                                28.4 us
+(original)                              210 ms
+winner: incumbent  gap 15.04x floor  distinct correct routes: 3  (3 runs)
+## fib
+classdict              layout            80 ns       79.2 ns - 82.1 ns     355,374x   1.55x
+dictclass              layout          84.1 ns       79.9 ns - 89.4 ns     338,064x   1.63x
+guard                  tuning          84.4 ns       79.9 ns - 90.3 ns     336,670x   1.63x
+typecall               tuning          86.4 ns       85.3 ns - 92.2 ns     329,001x   1.67x
+incumbent              current         89.5 ns       79.5 ns - 89.7 ns     317,685x   1.73x
+classfirst             tuning            91 ns       82.5 ns - 93.1 ns     312,389x   1.76x
+(floor)                                51.7 ns
+(original)                             28.4 ms
+winner: classdict  gap 1.55x floor  distinct correct routes: 3  (3 runs)
+## count_primes
+idx2                   layout          76.7 ns       68.4 ns - 77.1 ns   5,762,507x   1.48x
+idx                    layout          77.2 ns       68.3 ns - 80.1 ns   5,725,488x   1.49x
+incumbent              current          104 ns         100 ns - 108 ns   4,235,246x   2.02x
+(floor)                                51.6 ns
+(original)                              442 ms
+winner: idx2  gap 1.48x floor  distinct correct routes: 2  (3 runs)
+NOT DONE: over 1.25x the floor with fewer than 3 routes raced
+## word_freq
+incumbent              current         1.48 ms       1.45 ms - 1.54 ms       1,816x  11.27x
+count                  C-loop          1.55 ms       1.49 ms - 1.56 ms       1,741x  11.76x
+chunk                  layout          1.61 ms       1.59 ms - 1.63 ms       1,676x  12.22x
+bytes                  data-layout     1.78 ms        1.54 ms - 1.8 ms       1,516x  13.51x
+(floor)                                 131 us
+(original)                              2.69 s
+winner: incumbent  gap 11.27x floor  distinct correct routes: 4  (3 runs)
+## two_sum
+arrayloose             C-loop           119 us         118 us - 120 us       2,174x  20.78x
+incumbent              current          144 us         143 us - 150 us       1,798x  25.12x
+array                  C-loop           146 us         144 us - 148 us       1,771x  25.50x
+bloom                  layout           179 us         172 us - 180 us       1,450x  31.15x
+(floor)                                5.74 us
+(original)                              259 ms
+winner: arrayloose  gap 20.78x floor  distinct correct routes: 3  (3 runs)
+## matmul
+arr                    layout           838 us         810 us - 856 us         133x  12.19x
+fused                  remove-work      878 us         875 us - 888 us         127x  12.78x
+incumbent              current          897 us         892 us - 900 us         125x  13.04x
+nested                 C-loop           912 us         902 us - 920 us         122x  13.26x
+(floor)                                68.7 us
+(original)                              112 ms
+winner: arr  gap 12.19x floor  distinct correct routes: 4  (3 runs)
+## lcs_len
+tr                     remove-work      169 us         162 us - 174 us       7,391x 122.83x
+np                     C-loop           171 us         169 us - 175 us       7,275x 124.78x
+loop                   tuning           244 us         243 us - 246 us       5,108x 177.72x
+incumbent              current          246 us         216 us - 263 us       5,074x 178.91x
+(floor)                                1.37 us
+(original)                              1.25 s
+winner: tr  gap 122.83x floor  distinct correct routes: 4  (3 runs)
+## anagram_groups
+np                     layout           550 us         547 us - 554 us       1,057x 130.57x
+incumbent              current          770 us         729 us - 777 us         755x 182.80x
+join                   tuning           788 us         783 us - 792 us         738x 187.02x
+(floor)                                4.21 us
+(original)                              582 ms
+winner: np  gap 130.57x floor  distinct correct routes: 3  (3 runs)
+## moving_average
+sumguard               remove-work      450 us         398 us - 464 us          74x   1.15x
+countof                C-loop           537 us         527 us - 558 us          62x   1.37x
+incumbent              current          543 us         496 us - 566 us          61x   1.38x
+lean                   remove-work      551 us         550 us - 566 us          60x   1.41x
+arr                    C-loop           563 us         543 us - 570 us          59x   1.44x
+(floor)                                 392 us
+(original)                             33.2 ms
+winner: sumguard  gap 1.15x floor  distinct correct routes: 3  (3 runs)
+## flatten
+extmap                 C-loop           820 us         819 us - 843 us           8x  16.73x
+incumbent              current          904 us         879 us - 906 us           7x  18.44x
+chain                  C-loop          1.01 ms        983 us - 1.01 ms           6x  20.56x
+slice_loop             C-loop          1.18 ms       1.17 ms - 1.19 ms           5x  24.14x
+presize                layout           1.3 ms       1.27 ms - 1.35 ms           5x  26.43x
+(floor)                                  49 us
+(original)                             6.49 ms
+winner: extmap  gap 16.73x floor  distinct correct routes: 3  (3 runs)

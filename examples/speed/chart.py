@@ -15,7 +15,8 @@ vkey = lambda v: tuple(map(int, v.split(".")))
 VERSIONS = sorted({re.match(r"v([\d.]+)_run", f.name)[1] for f in HERE.glob("results/v*_run*.txt")}, key=vkey)
 OLD, NEW = VERSIONS[0], VERSIONS[-1]
 # shortcut: hand-kept note for the newest version, update it with each new results/ version
-NOTE = {"1.6": "v1.6 code is the v1.5 code, re-timed: the v1.6 floor check on flatten() (1.14x its floor) found nothing to change."}.get(NEW, "")
+NOTE = {"1.6": "v1.6 code is the v1.5 code, re-timed: the v1.6 floor check on flatten() (1.14x its floor) found nothing to change.",
+        "1.7": "v1.7: race.py tournament on all ten; adopted count_primes, lcs_len, anagram_groups, flatten. None reached 1.25x its floor."}.get(NEW, "")
 new_files, old_files = sorted(HERE.glob(f"results/v{NEW}_run*.txt")), sorted(HERE.glob(f"results/v{OLD}_run*.txt"))
 ROW = re.compile(r"^(\w+)\s+([\d.]+) us(?:\s+ref\s+([\d.]+) ms)?")
 

@@ -25,6 +25,10 @@ for _ in range(300):
     eq("lcs_len", a, b)
 for ws in ([], ["ab", "ba", "c", "abc", "cab", "c"],):
     eq("anagram_groups", ws)
+for ws in ([rng.choice(["ab", "ba", "abc", "cab", "", "z"]) for _ in range(40)],  # numpy path: 32+ ASCII words
+           [rng.choice(["abcdefghijkl", "lkjihgfedcba", "ab", "ba"]) for _ in range(40)],  # words over 10 letters
+           [rng.choice(["é", "e", "ab", "ba"]) for _ in range(40)]):  # non-ASCII: general path
+    eq("anagram_groups", ws)
 for xs, k in (([1, 2, 3, 4], 2), ([1, 2], 3), ([5], 1), ([1.0, 2.0, 3.0], 3)):
     eq("moving_average", xs, k)
 for nested in ([], [1, [2, [3, [4]], 5]], [[], [[]], 7]):
