@@ -104,7 +104,7 @@ Difference: 14x past your goal
 
 ## v2.0: built to prove it
 
-![v2.0 vs v1.9 vs no skill on five lenses](assets/bench-v2.0.png)
+![v2.0 vs v1.9 vs no skill on five lenses](assets/bench-v2.png)
 
 v1 aimed high and measured speed well. Everywhere else it graded its own work. v2 adds twenty ideas, each aimed
 at one way a "best possible" result can be fake, lucky or just mediocre (the benchmark further down is the first of

@@ -1,4 +1,4 @@
-"""Draws assets/bench-v2.0.png from bench/results: one panel per lens, no skill vs v1.9 vs v2.0.
+"""Draws assets/bench-v2.png from bench/results: one panel per lens, no skill vs v1.9 vs v2.0.
 
 Every number comes from a file in bench/results (see PROTOCOL.md for which runs count and what wins):
   <run>.json             run.py check on that run's deliverable
@@ -88,9 +88,6 @@ def main():
             s.set_visible(False)
         x = range(len(vals))
         ax.bar(x, vals, color=[COL[a] for a, _ in ARMS], width=0.66)
-        if spread:
-            for i, (lo, hi) in enumerate(spread):
-                ax.plot([i, i], [lo, hi], color="#d04a02", lw=2)
         best = (min if lower_better else max)(vals)
         for i, v in enumerate(vals):
             ax.text(i, v, fmt(v), ha="center", va="bottom", fontsize=12, weight="bold" if v == best else "normal")
@@ -100,7 +97,7 @@ def main():
         ax.set_title(title, fontsize=16, loc="left", weight="bold", pad=26)
         ax.text(0, 1.02, sub + (", lower is better" if lower_better else ", higher is better"),
                 transform=ax.transAxes, fontsize=9.5, color="#666")
-        ax.set_ylim(0, max(vals + [hi for _, hi in (spread or [(0, 0)])]) * 1.25 or 1)
+        ax.set_ylim(0, max(vals) * 1.25 or 1)
         if note:
             ax.text(0, -0.13, note, transform=ax.transAxes, fontsize=9, color="#666", va="top", wrap=True)
 
@@ -132,9 +129,9 @@ def main():
     fig.text(0.04, 0.9, "Five lenses, one fixed benchmark", fontsize=34, weight="bold")
     fig.text(0.04, 0.84, "/delusion v2.0 vs v1.9 vs no skill · same model, same task prompts, hidden checkers",
              fontsize=14, fontfamily="Consolas")
-    fig.text(0.04, 0.025, "Orange bars: range over runs (speed, DSP) or re-measures (prompt, README). Bold: best. "
+    fig.text(0.04, 0.025, "Bold: best. Ranges over runs and re-measures: bench/results. "
              "v2.0 was revised after earlier v2 runs on these tasks (bench/PROTOCOL.md).", fontsize=10.5, color="#666")
-    fig.savefig(R.parents[1] / "assets" / "bench-v2.0.png", facecolor=BG)
+    fig.savefig(R.parents[1] / "assets" / "bench-v2.png", facecolor=BG)
 
 
 if __name__ == "__main__":
