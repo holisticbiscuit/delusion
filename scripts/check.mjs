@@ -28,8 +28,10 @@ if (existsSync(skillPath)) {
     need(new RegExp(`^## \\d+\\. ${h}`, 'm').test(s), `section "${h}" missing`)
   need(s.includes('Using /delusion'), 'auto-invoke announcement missing')
   need(/3 attempts in a row/.test(s), 'stop rule count missing')
+  for (const k of ['Lens:', 'Reference:', '| Guard |', '~/.delusion/wins.md', 'Judge blind'])
+    need(s.includes(k), `v1.9 element "${k}" missing`)
 }
-for (const f of ['README.md', 'LICENSE', 'assets/cover.png']) need(existsSync(f), `${f} missing`)
+for (const f of ['README.md', 'LICENSE', 'assets/cover.png', 'skills/delusion/references/lenses.md', 'skills/delusion/references/race.md']) need(existsSync(f), `${f} missing`)
 
 // every non-Claude adapter must be regenerated from SKILL.md + plugin.json
 try { execFileSync(process.execPath, ['scripts/build-adapters.mjs', '--check'], { stdio: 'pipe' }) }

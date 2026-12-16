@@ -37,5 +37,4 @@ inside one race run, other agents share the machine"; end with the winner per it
 
 ## Non-speed goals
 
-Write 3 drafts that differ in approach. Shuffle them, strip any hint of which came first, and have a fresh
-subagent score each against the rubric. Keep the top score; a tie goes to the shorter draft.
+See `references/lenses.md`: lenses, the draft tournament, judge and critic briefs.

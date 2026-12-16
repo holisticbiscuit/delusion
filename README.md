@@ -59,7 +59,7 @@ The limit was never the model. It was the size of the ask.
 | A number | A hundred times the number | 10x faster → 1000x faster |
 | A percentage | A hundredth of the remaining gap | 99% accuracy → 99.99% |
 | No number, but measurable | 1000x on that axis | "as fast as possible" → 1000x faster |
-| Quality | Reference-grade | "clean this up" → code people would cite as the example |
+| Quality | Beat the best existing example on every axis | "make this page great" → beats the best sites in its category on accessibility, speed and blind judges |
 | Scope | Complete, every edge case | "add login" → login, logout, reset, lockout, errors, tests |
 | Already absurd (1000x+) | Ten times more, stricter proof | 1000x → 10,000x, benchmarked on realistic input |
 
@@ -67,8 +67,10 @@ Before any work, you see the target:
 
 ```
 Delusional target
-Original: make parse_log() 10x faster
-Target:   make parse_log() 1000x faster on the 50 MB sample log
+Original:  make parse_log() 10x faster
+Lens:      speed: median time (race.py), peak memory, output equality
+Target:    make parse_log() 1000x faster on the 50 MB sample log
+Reference: speed: the floor
 Done means:
 - benchmark script times parse_log() on the sample; 3 runs, baseline recorded
 - >= 1000x speedup vs baseline, median of 3 runs
@@ -83,6 +85,7 @@ When it's done, you get the scoreboard:
 | Target | 1000x faster on the 50 MB sample |
 | Achieved | the measured number, or "not measured" |
 | Measured by | the exact command or benchmark |
+| Guard | every lens axis before and after, each regression named |
 | Gap + next | what blocked the rest, and what to try next |
 
 And a three-line summary against what you actually asked for:
@@ -92,6 +95,32 @@ Your goal:  10x faster
 Achieved:   140x faster
 Difference: 14x past your goal
 ```
+
+## Beyond speed: lenses (v1.9)
+
+Speed has a race harness; every other goal used to get "3 drafts and a rubric", and the agent graded its own rubric.
+v1.9 gives each domain a lens (`skills/delusion/references/lenses.md`: speed, website, skill or prompt, DSP and audio,
+code, writing, visual design), the axes that define "best" there and the tool that measures each one.
+Every non-trivial run reads a log of past winners (`~/.delusion/wins.md`), builds the checker before changing anything,
+prints 2-3 reframings of the task, reports every lens axis before and after (a regression cannot hide), and appends
+its winner to the log. Goals other than speed add a draft tournament:
+
+1. score the best existing example on the same checker, and aim to beat it;
+2. draft from different theses (minimal, maximal, inverted, borrowed, the log's past winner);
+3. use the result for real (render and click through, run a skill with and without it);
+4. 3 fresh subagents judge blind, in pairs; a critic loop runs until 3 rounds bring no gain.
+
+A self-scored result is now `NOT MEASURED`, not `HIT`. This is a process claim, from one run per version on each task
+by fresh agents, with v1.8 and v1.9 given the same files:
+
+| Task | v1.8 | v1.9 |
+|---|---|---|
+| Landing page | Wrote its own 6-item rubric; all 3 drafts scored 6/6, so it could not pick; HIT. 143 s | 8-axis Playwright checker, 3 drafts, 2 rounds of 3 blind judges, a critic round, guard table; HIT. The reference was a stand-in it wrote, which v1.9's final text no longer accepts. 240 s |
+| Commit-message skill | Scored its own rewrite 6/6; HIT. 120 s | 9 held-out tasks with and without the skill; found the model without it already wrote good messages; `MISSED`. 559 s |
+| Typo fix | | Stayed small: one check, no log |
+| `total()` 10x (speed) | | Speed path unchanged: floor 3.25 ms, 11 routes raced, numpy route rejected for breaking big ints; `MISSED` (`sum` is within 2.67x of the floor) |
+
+v1.9 costs more time on goals other than speed, and the rule files now hold about 1,300 words instead of 850.
 
 ## Ten functions, aimed at 1000x
 
