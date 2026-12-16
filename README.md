@@ -106,6 +106,10 @@ the ten and four winners were adopted: `count_primes()` 1.32x, `lcs_len()` 1.36x
 faster than v1.6 (ranges apart), `flatten()` 1.12x (inside the noise; unchanged `moving_average()` moved 1.25x); two race
 winners were rejected on review because they loosened a type guard, and one (`matmul()`) did not hold up in the
 final timing. None of the ten reached 1.25x its floor. Specs, candidates and race logs: [`examples/speed/race`](examples/speed/race).
+v1.8 hardens the harness rather than the ten functions (the chart is unchanged). It adds guard-attacking mutant inputs, an
+incumbent-vs-itself noise check, a spec lock, growth and import-cost columns, `--cmd` for any language, and
+`check_report.py` for report numbers that appear in no log. [`tests/test_race.py`](tests/test_race.py) replays four
+real v1.7 race failures: the v1.7 harness caught 0 of 4, v1.8 catches 4 of 4.
 v1.3 aimed at 100x per function, v1.4 at 1000x on top of that.
 v1.5 ran again with *"speed up everything as much as possible"*, after a separate naive-`fib` run showed
 an import-time table beats the closed-form formula v1.4 used.

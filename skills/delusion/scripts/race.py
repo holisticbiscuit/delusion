@@ -1,6 +1,7 @@
 """Route tournament for one function: correctness gate, per-call timing, floor, gap, winner.
 
-Usage:  python race.py spec.py [--runs 3] [--gap 1.25]
+Usage:  python race.py spec.py [--runs 3] [--gap 1.25] [--timeout 600] [--relock]
+        python race.py --cmd spec.json [--runs 3]      (any language: race shell commands)
         python race.py --selftest
 
 spec.py defines (plain Python, imported from its own directory):
@@ -13,14 +14,41 @@ spec.py defines (plain Python, imported from its own directory):
   ORIG_SLOW   optional bool: True skips timing ORIG (it cannot finish on CASE)
   GEN         optional function(random.Random) -> args tuple; 300 random inputs are checked like EDGE
   EQ          optional function(a, b) -> bool for values (e.g. float tolerance); default == or same repr (nan)
+  SIZE        optional function(n) -> args tuple: growth at n, 2n, 4n and a small-input check (n = 8)
+  SIZE_N      optional int, default 1000
 
-Each run is a separate process; the parent prints median (range) over --runs.
+Checks beyond EDGE: 200 mutants of EDGE and a shrunk CASE (types swapped, strings and lists lengthened,
+int/float/str subclasses with odd arithmetic, numpy scalars) attack fast-path guards.
+Timing alternates candidates round by round; "incumbent" is timed twice to measure noise, and a
+challenger only wins when it is faster in every run by more than that noise.
+The spec's CASE, EDGE and FLOOR are hashed into <spec>.lock on the first run; a later change exits 2.
 Exit 1 when the winner is over --gap x the floor and fewer than 3 distinct correct routes were raced.
 """
-import importlib.util, json, os, random, statistics, subprocess, sys, timeit
-
+import hashlib, importlib.util, inspect, json, math, os, random, statistics, subprocess, sys, timeit
 
 KINDS = {"remove-work", "complexity", "C-loop", "layout", "tuning"}
+AGAIN = "(incumbent again)"
+
+try:
+    import numpy as np
+except ImportError:  # numpy scalars are one attack among several
+    np = None
+
+
+class OddInt(int):  # subclass whose + disagrees with int: a guard that only checks isinstance lets it through
+    def __add__(self, o):
+        return int(self) + int(o) + 1 if isinstance(o, int) else NotImplemented
+    __radd__ = __add__
+
+
+class OddFloat(float):
+    def __add__(self, o):
+        return float(self) + float(o) + 1.0 if isinstance(o, (int, float)) else NotImplemented
+    __radd__ = __add__
+
+
+class SubStr(str):
+    pass
 
 
 def load(path):
@@ -44,7 +72,10 @@ def same(a, b, eq=None):
     if a[0] != b[0] or a[2] != b[2]:
         return False
     if eq and a[0] == "ok":
-        return bool(eq(a[1], b[1]))
+        try:
+            return bool(eq(a[1], b[1]))
+        except Exception:
+            return False
     try:
         if a[1] == b[1]:
             return True
@@ -53,27 +84,98 @@ def same(a, b, eq=None):
     return repr(a[1]) == repr(b[1])  # nan != nan, but prints the same
 
 
-def per_call(fn, args):
-    t = timeit.Timer(lambda: fn(*args))
-    n, _ = t.autorange()  # loops per sample so one sample takes >= 0.2 s
-    return min(t.repeat(5, n)) / n
+def mutate(x, r, top):
+    """One random variant of a value; top-level scalars never grow (the original must still finish)."""
+    t = type(x)
+    if t is bool:
+        return r.choice([int(x), not x])
+    if t is int:
+        opts = [OddInt(x), float(x), -x, bool(x & 1)]
+        if not top:
+            opts.append(x + 2 ** 70)
+        if np is not None and abs(x) < 2 ** 62:
+            opts.append(np.int64(x))
+        return r.choice(opts)
+    if t is float:
+        opts = [OddFloat(x), int(x) if math.isfinite(x) else x, -x, float("nan")]
+        if np is not None:
+            opts.append(np.float64(x))
+        return r.choice(opts)
+    if t is str:
+        return r.choice([SubStr(x), x * 4, x[::-1], "", x + "é"])
+    if t in (list, tuple):
+        op = r.choice([0, 1, 1, 2, 3])  # whole-input type swaps are what fast-path guards miss most
+        items = list(x)
+        if op == 0:  # mutate some elements in place
+            items = [mutate(v, r, False) if r.random() < 0.3 else v for v in items]
+        elif op == 1:  # every element mutated the same way: whole-input guards see one odd type
+            k = r.randrange(1 << 30)
+            items = [mutate(v, random.Random(k), False) for v in items]
+        elif op == 2:
+            items = items + items
+        else:
+            r.shuffle(items)
+        return t(items)
+    return x
+
+
+def shrink(x):
+    if type(x) in (list, tuple):
+        return type(x)(x[:50])
+    if type(x) is str:
+        return x[:50]
+    return x
+
+
+def mutants(s, n, seed=4242):
+    r = random.Random(seed)
+    base = [*s.EDGE, tuple(shrink(a) for a in s.CASE)]
+    out = []
+    for _ in range(n):  # one argument at a time, so the others still reach the fast path
+        args = list(r.choice(base))
+        if args:
+            i = r.randrange(len(args))
+            args[i] = mutate(args[i], r, True)
+        out.append(tuple(args))
+    return out
+
+
+def interleaved(fns, args, rounds=5):
+    """Per-call seconds for each fn, timing them round-robin so drift hits all alike."""
+    timers = {k: timeit.Timer(lambda f=f: f(*args)) for k, f in fns.items()}
+    loops = {k: t.autorange()[0] for k, t in timers.items()}
+    best = {k: float("inf") for k in fns}
+    for _ in range(rounds):
+        for k, t in timers.items():
+            best[k] = min(best[k], t.timeit(loops[k]) / loops[k])
+    return best
 
 
 def child(path):
     s = load(path)
-    res = {"correct": {}, "fails": {}, "t": {}}
+    res = {"correct": {}, "fails": {}, "t": {}, "grow": {}, "small": {}}
     gen = getattr(s, "GEN", None)
+    eq = getattr(s, "EQ", None)
     rng = random.Random(12345)
-    cases = [*s.EDGE, s.CASE, *(gen(rng) for _ in range(300 if gen else 0))]
+    cases = [*s.EDGE, s.CASE, *(gen(rng) for _ in range(300 if gen else 0)), *mutants(s, 200)]
+    expect = [outcome(s.ORIG, a) for a in cases]
     for name, f in s.CANDIDATES.items():
-        bad = [repr(a)[:60] for a in cases if not same(outcome(f, a), outcome(s.ORIG, a), getattr(s, "EQ", None))]
+        bad = [repr(a)[:70] for a, e in zip(cases, expect) if not same(outcome(f, a), e, eq)]
         res["correct"][name] = not bad
         res["fails"][name] = bad[:3]
-        if not bad:
-            res["t"][name] = per_call(f, s.CASE)
-    res["t"]["(floor)"] = per_call(s.FLOOR, s.CASE)
+    ok = {k: f for k, f in s.CANDIDATES.items() if res["correct"][k]}
+    if "incumbent" in ok:
+        ok[AGAIN] = ok["incumbent"]
+    res["t"] = interleaved({**ok, "(floor)": s.FLOOR}, s.CASE)
     if not getattr(s, "ORIG_SLOW", False):
         res["t"]["(original)"] = min(timeit.repeat(lambda: s.ORIG(*s.CASE), number=1, repeat=1))
+    size = getattr(s, "SIZE", None)
+    if size:
+        n0 = getattr(s, "SIZE_N", 1000)
+        fns = {k: f for k, f in ok.items() if k != AGAIN}
+        t = [interleaved(fns, size(n), rounds=3) for n in (n0, 2 * n0, 4 * n0)]
+        res["grow"] = {k: math.log2(t[2][k] / t[0][k]) / 2 for k in fns}
+        res["small"] = interleaved({**fns, "(original)": s.ORIG}, size(8), rounds=3)
     print(json.dumps(res))
 
 
@@ -84,24 +186,72 @@ def fmt(sec):
     return f"{sec * 1e9:.3g} ns"
 
 
-def parent(path, runs, gap_max):
+def lock_hash(s):
+    try:
+        floor = inspect.getsource(s.FLOOR)
+    except (OSError, TypeError):
+        floor = s.FLOOR.__code__.co_code.hex()
+    return hashlib.sha256(repr((s.CASE, s.EDGE, floor)).encode()).hexdigest()
+
+
+def import_cost(path, s):
+    """Import time and peak memory of each candidate's module, in a fresh interpreter."""
+    out = {}
+    for name, f in s.CANDIDATES.items():
+        mod = getattr(f, "__module__", None)
+        if not mod or mod in ("race_spec", "builtins", "__main__"):
+            continue
+        code = ("import sys, time, tracemalloc; sys.path.insert(0, sys.argv[1]); tracemalloc.start(); "
+                "t = time.perf_counter(); __import__(sys.argv[2]); "
+                "print(time.perf_counter() - t, tracemalloc.get_traced_memory()[1])")
+        p = subprocess.run([sys.executable, "-c", code, os.path.dirname(os.path.abspath(path)), mod],
+                           capture_output=True, text=True)
+        if p.returncode == 0:
+            sec, peak = p.stdout.split()
+            out[name] = f"{fmt(float(sec))}, {int(peak) / 2 ** 20:.1f} MB"
+    return out
+
+
+def parent(path, runs, gap_max, timeout, relock):
     s = load(path)
-    out = [json.loads(subprocess.run([sys.executable, __file__, "--child", path], check=True,
-                                     capture_output=True, text=True).stdout.strip().splitlines()[-1])
-           for _ in range(runs)]
+    lock, h = os.path.abspath(path) + ".lock", lock_hash(s)
+    if relock or not os.path.exists(lock):
+        open(lock, "w").write(h)
+    elif open(lock).read().strip() != h:
+        print(f"LOCKED: CASE, EDGE or FLOOR changed since the baseline ({lock}); revert, or --relock and say so")
+        return 2
+    out = []
+    for _ in range(runs):
+        try:
+            p = subprocess.run([sys.executable, __file__, "--child", path], capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            print(f"TIMEOUT: a run took over {timeout} s (a candidate or the original on a mutant never finished)")
+            return 1
+        if p.returncode:
+            print(p.stderr.strip()[-2000:])
+            return 1
+        out.append(json.loads(p.stdout.strip().splitlines()[-1]))
     med = lambda k: statistics.median(o["t"][k] for o in out)
     rng = lambda k: (min(o["t"][k] for o in out), max(o["t"][k] for o in out))
     floor = med("(floor)")
     orig = med("(original)") if "(original)" in out[0]["t"] else None
     ok = [n for n in s.CANDIDATES if all(o["correct"][n] for o in out)]
-    print(f"{'candidate':22s} {'route':12s} {'median':>10s} {'range':>23s} {'vs orig':>12s} {'gap':>7s}")
+    cost = import_cost(path, s)
+    grow = bool(out[0]["grow"])
+    print(f"{'candidate':22s} {'route':12s} {'median':>10s} {'range':>23s} {'vs orig':>12s} {'gap':>7s}"
+          + ("   growth  small-n" if grow else "") + "   import")
     for n in sorted(s.CANDIDATES, key=lambda n: med(n) if n in ok else float("inf")):
         if n not in ok:
             print(f"{n:22s} {s.ROUTES.get(n, '?'):12s} WRONG: {out[0]['fails'][n]}")
             continue
         lo, hi = rng(n)
         x = f"{orig / med(n):,.0f}x" if orig else "-"
-        print(f"{n:22s} {s.ROUTES.get(n, '?'):12s} {fmt(med(n)):>10s} {fmt(lo) + ' - ' + fmt(hi):>23s} {x:>12s} {med(n) / floor:6.2f}x")
+        line = f"{n:22s} {s.ROUTES.get(n, '?'):12s} {fmt(med(n)):>10s} {fmt(lo) + ' - ' + fmt(hi):>23s} {x:>12s} {med(n) / floor:6.2f}x"
+        if grow:
+            sm = out[0]["small"]
+            slow = "SLOWER than original" if sm[n] > sm["(original)"] else "ok"
+            line += f"   n^{out[0]['grow'][n]:.2f}  {slow}"
+        print(line + f"   {cost.get(n, '-')}")
     print(f"{'(floor)':22s} {'':12s} {fmt(floor):>10s}")
     if orig:
         print(f"{'(original)':22s} {'':12s} {fmt(orig):>10s}")
@@ -109,12 +259,47 @@ def parent(path, runs, gap_max):
         print("no correct candidate")
         return 1
     win = min(ok, key=med)
+    if "incumbent" in ok:
+        noise = max(abs(o["t"]["incumbent"] - o["t"][AGAIN]) / min(o["t"]["incumbent"], o["t"][AGAIN]) for o in out)
+        gain = 1 - med(win) / med("incumbent")
+        every = all(o["t"][win] < min(o["t"]["incumbent"], o["t"][AGAIN]) for o in out)
+        if win != "incumbent" and not (every and gain > noise):
+            print(f"no win beyond noise: {win} {gain:.1%} faster, noise {noise:.1%}; keep incumbent")
+            win = "incumbent"
+        print(f"noise (incumbent vs itself): {noise:.1%}")
     gap = med(win) / floor
     routes = {s.ROUTES.get(n) for n in ok if n != "incumbent"} & KINDS
     print(f"winner: {win}  gap {gap:.2f}x floor  distinct correct routes: {len(routes)}  ({runs} runs)")
     if gap > gap_max and len(routes) < 3:
         print(f"NOT DONE: over {gap_max}x the floor with fewer than 3 routes raced")
         return 1
+    return 0
+
+
+def race_cmds(path, runs):
+    """Race shell commands: {"orig": cmd, "candidates": {name: cmd}, "inputs": [str]}; "{input}" is replaced."""
+    s = json.load(open(path))
+    def run(cmd, inp):
+        return subprocess.run(cmd.replace("{input}", inp), shell=True, capture_output=True, text=True)
+    def wall(cmd, inp):
+        t = timeit.default_timer()
+        run(cmd, inp)
+        return timeit.default_timer() - t
+    want = [(p.returncode, p.stdout) for p in (run(s["orig"], i) for i in s["inputs"])]
+    cmds = {"(original)": s["orig"], **s["candidates"]}
+    ok = {k: c for k, c in cmds.items()
+          if [(p.returncode, p.stdout) for p in (run(c, i) for i in s["inputs"])] == want}
+    t = {k: [] for k in ok}
+    for _ in range(runs):
+        for k, c in ok.items():  # alternating, best of 3 per input
+            t[k].append(sum(min(wall(c, i) for _ in range(3)) for i in s["inputs"]))
+    base = statistics.median(t["(original)"])
+    for k in sorted(cmds, key=lambda k: statistics.median(t[k]) if k in ok else float("inf")):
+        if k in ok:
+            m = statistics.median(t[k])
+            print(f"{k:22s} {fmt(m):>10s} {fmt(min(t[k])) + ' - ' + fmt(max(t[k])):>23s} {base / m:9.2f}x")
+        else:
+            print(f"{k:22s} WRONG: output or exit code differs from the original")
     return 0
 
 
@@ -126,28 +311,53 @@ def ORIG(xs):
     return t
 def wrong(xs):
     return float(sum(xs))
-CANDIDATES = {"incumbent": ORIG, "builtin": sum, "wrong": wrong}
-ROUTES = {"incumbent": "tuning", "builtin": "C-loop", "wrong": "C-loop"}
+def guard_loose(xs):  # isinstance guard: lets an int subclass with odd + through
+    if all(isinstance(x, int) for x in xs):
+        return sum(int(x) for x in xs)
+    return ORIG(xs)
+def again(xs):
+    return ORIG(xs)
+CANDIDATES = {"incumbent": ORIG, "builtin": sum, "wrong": wrong, "guard_loose": guard_loose, "again": again}
+ROUTES = {"incumbent": "tuning", "builtin": "C-loop", "wrong": "C-loop", "guard_loose": "layout", "again": "tuning"}
 CASE = (list(range(1000)),)
-EDGE = [([],), ([2**70, 1],), (["a"],)]
-GEN = lambda r: ([r.choice([1, 2, 2.5, True]) for _ in range(r.randint(0, 5))],)
+EDGE = [([],), ([2**70, 1],), (["a"],), ([1, 2, 3],)]
 FLOOR = lambda xs: None
+SIZE = lambda n: (list(range(n)),)
+SIZE_N = 2000
 '''
 
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["--child"]:
         child(a[1])
+    elif a[:1] == ["--cmd"]:
+        sys.exit(race_cmds(a[1], int(a[a.index("--runs") + 1]) if "--runs" in a else 3))
     elif a[:1] == ["--selftest"]:
         import tempfile
-        p = os.path.join(tempfile.mkdtemp(), "spec.py")
+        d = tempfile.mkdtemp()
+        p = os.path.join(d, "spec.py")
         open(p, "w").write(SELFTEST)
-        child_out = subprocess.run([sys.executable, __file__, "--child", p], capture_output=True, text=True, check=True).stdout
-        r = json.loads(child_out.strip().splitlines()[-1])
-        assert r["correct"] == {"incumbent": True, "builtin": True, "wrong": False}, r
+        r = json.loads(subprocess.run([sys.executable, __file__, "--child", p], capture_output=True, text=True,
+                                      check=True).stdout.strip().splitlines()[-1])
+        assert r["correct"] == {"incumbent": True, "builtin": True, "wrong": False, "guard_loose": False, "again": True}, r
         assert r["t"]["builtin"] < r["t"]["incumbent"], r
+        assert 0.7 < r["grow"]["builtin"] < 1.3, r["grow"]  # linear
+        out = subprocess.run([sys.executable, __file__, p, "--runs", "2"], capture_output=True, text=True).stdout
+        assert "winner: builtin" in out, out
+        open(p, "a").write("EDGE = EDGE + [([5],)]\n")
+        lk = subprocess.run([sys.executable, __file__, p, "--runs", "1"], capture_output=True, text=True)
+        assert lk.returncode == 2 and "LOCKED" in lk.stdout, lk.stdout
+        q = os.path.join(d, "cmd.json")
+        py = '"' + sys.executable + '"'
+        json.dump({"orig": py + ' -c "print(sum(range({input})))"',
+                   "candidates": {"formula": py + ' -c "n={input}; print(n*(n-1)//2)"',
+                                  "off_by_one": py + ' -c "n={input}; print(n*(n+1)//2)"'},
+                   "inputs": ["10", "1000"]}, open(q, "w"))
+        c = subprocess.run([sys.executable, __file__, "--cmd", q, "--runs", "1"], capture_output=True, text=True).stdout
+        assert "off_by_one             WRONG" in c and "formula" in c.split("WRONG")[0], c
         print("selftest ok")
     else:
         runs = int(a[a.index("--runs") + 1]) if "--runs" in a else 3
         gap = float(a[a.index("--gap") + 1]) if "--gap" in a else 1.25
-        sys.exit(parent(a[0], runs, gap))
+        timeout = float(a[a.index("--timeout") + 1]) if "--timeout" in a else 600
+        sys.exit(parent(a[0], runs, gap, timeout, "--relock" in a))

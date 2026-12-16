@@ -49,7 +49,8 @@ Done means:
 ```
 
 No natural metric (docs, writing): first bullet is a 3-6 item pass/fail rubric;
-score the original against it before changing anything.
+score the original against it before changing anything. Trivial task (typo,
+one-liner): one Target line and the Verdict line only.
 
 ## 4. Work
 
@@ -65,23 +66,20 @@ Measure right, once:
 - 3 separate invocations in one command; median and range. Hit only if the
   median hits. Every printed number comes from the code printing it.
 
-Route tournament: find the fastest, don't hope for it.
-1. Floor first: time the work any route must do (one call, read input, build
-   output), never a route's own conversions. Ceiling = baseline ÷ floor.
-2. Write 3+ candidates of different kinds, highest ceiling first: remove the
-   work (closed form, import-time table); complexity class; loops in C
-   (builtins, vectorized); data layout; tuning.
-3. Race them and the incumbent in one harness: edge and random inputs (value,
-   type, exception), per-call time, gap to floor. Python: `scripts/race.py`
-   beside this file (`--selftest` first). Keep the fastest correct one.
-4. Read the winner before adopting it. A loosened guard needs an edge input
-   that attacks it.
-5. Over 1.25x the floor: stack levers (after a complexity win, loop into C,
-   cut conversions) and race again.
-6. No tables sized to the benchmark, no caching on arguments; report import
-   time and memory of precompute.
-"Fastest" means measured against a proven floor, never "optimal". Non-speed
-goals: same tournament, 3 drafts scored on the rubric.
+Route tournament: find the fastest, don't hope for it. Python:
+`scripts/race.py` beside this file (`--selftest` first; other languages:
+`--cmd`). Details, route cookbook, subagent briefs: `references/race.md`
+(hosts without these files: github.com/holisticbiscuit/delusion,
+skills/delusion).
+1. Floor first: work any route must do (one call, read input, build output).
+   Ceiling = baseline ÷ floor.
+2. 3+ candidates of different kinds, highest ceiling first: remove the work,
+   complexity class, loops in C, data layout, tuning.
+3. Race them and the incumbent: edge, random and mutated inputs must match;
+   a win must beat the noise. Read the winner before adopting it.
+4. Over 1.25x the floor: stack levers and race again.
+5. No tables sized to the benchmark, no caching on arguments.
+Non-speed goals: 3 drafts, scored blind by a fresh subagent on the rubric.
 
 Go fast:
 - Batch tests and benchmark in one command; parallel calls; slow runs in the
@@ -126,7 +124,8 @@ Achieved:   <measured result>
 Difference: <a number: "15x past your goal", "30% short", "rubric 2/6 → 6/6"; no number in the goal: vs baseline>
 ```
 
-Final line, always: `Verdict: HIT`, `Verdict: MISSED (<how
+Numbers came from logs? Run `scripts/check_report.py report.txt <logs>` and fix
+anything it flags. Final line, always: `Verdict: HIT`, `Verdict: MISSED (<how
 far>, <why>)` or `Verdict: NOT MEASURED (<why>)`.
 
 Missing the target is fine. Faking it is not: no estimates as measurements,
