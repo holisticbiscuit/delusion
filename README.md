@@ -214,7 +214,7 @@ v1.9 costs more time on goals other than speed, and the rule files now hold abou
 
 ## Ten functions, aimed at 1000x
 
-![Ten functions, aimed at 1000x](assets/results-v1.7.png)
+![Ten functions, aimed at 1000x](assets/results-v2.0.png)
 
 Ten deliberately slow Python functions. The chart compares the first version with a speed example (v1.1)
 against the newest (v1.7), timed alternately in one session. v1.7 adds a mechanism on top of the prompt:

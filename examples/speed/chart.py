@@ -14,9 +14,10 @@ HERE = Path(__file__).resolve().parent
 vkey = lambda v: tuple(map(int, v.split(".")))
 VERSIONS = sorted({re.match(r"v([\d.]+)_run", f.name)[1] for f in HERE.glob("results/v*_run*.txt")}, key=vkey)
 OLD, NEW = VERSIONS[0], VERSIONS[-1]
+SHOWN = "2.0"  # current release; its code for these ten is the newest results/ version (the speed path is unchanged since)
 # shortcut: hand-kept note for the newest version, update it with each new results/ version
 NOTE = {"1.6": "v1.6 code is the v1.5 code, re-timed: the v1.6 floor check on flatten() (1.14x its floor) found nothing to change.",
-        "1.7": "v1.7: race.py tournament on all ten; adopted count_primes, lcs_len, anagram_groups, flatten. None reached 1.25x its floor."}.get(NEW, "")
+        "1.7": "v2.0 code for these ten = the v1.7 race.py tournament (adopted count_primes, lcs_len, anagram_groups, flatten). None reached 1.25x its floor."}.get(NEW, "")
 new_files, old_files = sorted(HERE.glob(f"results/v{NEW}_run*.txt")), sorted(HERE.glob(f"results/v{OLD}_run*.txt"))
 ROW = re.compile(r"^(\w+)\s+([\d.]+) us(?:\s+ref\s+([\d.]+) ms)?")
 
@@ -45,7 +46,7 @@ ax.set_facecolor(BG)
 fig.subplots_adjust(left=0.26, right=0.97, top=0.72, bottom=0.17)
 y = range(len(names))
 ax.barh(y, before, height=0.7, color=GREY, label=f"first (v{OLD})")
-ax.barh(y, now, height=0.38, color=INK, label=f"now (v{NEW})")
+ax.barh(y, now, height=0.38, color=INK, label=f"now (v{SHOWN})")
 ax.set_xscale("log")
 ax.minorticks_off()
 ax.set_yticks(list(y), [n + "()" for n in names], fontfamily="Consolas", fontsize=15)
@@ -68,9 +69,9 @@ for i, (a, b) in enumerate(zip(now, before)):
                     textcoords="offset points", va="center", fontsize=11, color="#666")
 ax.legend(loc="lower right", frameon=False, fontsize=11)
 fig.text(0.048, 0.86, "Ten functions, aimed at 1000x", fontsize=40, weight="bold")
-fig.text(0.048, 0.79, f"/delusion v{OLD} → v{NEW} · speedup vs the original slow code", fontsize=15, fontfamily="Consolas")
+fig.text(0.048, 0.79, f"/delusion v{OLD} → v{SHOWN} · speedup vs the original slow code", fontsize=15, fontfamily="Consolas")
 past = sum(v >= 1000 for v in now)
-fig.text(0.048, 0.04, f"Median of {len(new_files)} (v{NEW}) and {len(old_files)} (v{OLD}) separate runs, timeit per call, checked against the original code. {past} of {len(names)} past 1000x."
+fig.text(0.048, 0.04, f"Median of {len(new_files)} (v{SHOWN}) and {len(old_files)} (v{OLD}) separate runs, timeit per call, checked against the original code. {past} of {len(names)} past 1000x."
          + (f"\n{NOTE}" if NOTE else ""),
          fontsize=11, color="#666")
-fig.savefig(HERE.parents[1] / "assets" / f"results-v{NEW}.png", facecolor=BG)  # versioned name: a new URL skips cached old charts
+fig.savefig(HERE.parents[1] / "assets" / f"results-v{SHOWN}.png", facecolor=BG)  # versioned name: a new URL skips cached old charts
