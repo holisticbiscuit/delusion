@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5f78'/%3E%3Cpath d='M0 20q8-6 16 0t16 0v12H0z' fill='%23a9d4e0'/%3E%3C/svg%3E">
+<title>Tidepool: local-first notes. Your notes, everywhere.</title>
+<meta name="description" content="Tidepool is a local-first notes app. Works offline, syncs end-to-end encrypted, exports to Markdown. $4 a month after a free 30-day trial.">
+<style>
+:root{--ink:#10303a;--mute:#41606b;--bg:#f3fafc;--card:#fff;--line:#cfe3ea;--acc:#0b5f78;--accd:#08475b;--sand:#ffe08a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:1.125rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid #10303a;outline-offset:3px;box-shadow:0 0 0 6px #fff}
+h1,p,h2{overflow-wrap:anywhere}
+header.hero{background:linear-gradient(180deg,#dff0f5,var(--bg));padding:40px 0 24px;overflow:hidden}
+.brand{font-weight:700;letter-spacing:.02em;color:var(--acc);margin:0 0 28px;font-size:20px}
+h1{font-size:clamp(2.4rem,7vw,4.25rem);line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+.sub{font-size:clamp(1.2rem,2.6vw,1.5rem);color:var(--mute);margin:0 0 24px;max-width:34ch}
+.btn{display:inline-block;background:var(--acc);color:#fff;text-decoration:none;font-weight:700;font-size:1.25rem;padding:1rem 2rem;border-radius:12px;border:2px solid transparent;box-shadow:0 4px 0 var(--accd);min-width:200px;text-align:center}
+.btn:hover{background:var(--accd)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--accd)}
+.fine{margin:14px 0 0;font-size:1rem;color:var(--mute)}
+.fine strong{color:var(--ink)}
+.art{display:block;width:100%;height:auto;min-height:120px;margin-top:28px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));padding:40px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h2{margin:0 0 8px;font-size:22px}
+.card p{margin:0;color:var(--mute)}
+#download{background:var(--ink);color:#fff;border-radius:20px;padding:36px 24px;margin:32px 0;text-align:center;scroll-margin-top:16px}
+#download h2{margin:0 0 8px;font-size:clamp(26px,4vw,36px)}
+#download p{margin:0 0 20px;color:#d3e7ee}
+#download .btn{background:var(--sand);color:#10303a;box-shadow:0 4px 0 #c9a63f}
+#download .btn:hover{background:#ffd45c}
+footer{padding:8px 0 40px;color:var(--mute);font-size:16px;text-align:center}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn:active{transform:none}}
+@media(forced-colors:active){.btn{border-color:ButtonText}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<p class="brand">Tidepool</p>
+<h1>Notes. For you.</h1>
+<p class="sub">Your notes, everywhere. A local-first notes app.</p>
+<a class="btn" href="#download">Get Tidepool</a>
+<p class="fine"><strong>Free 30-day trial.</strong> No card needed to start.</p>
+<svg class="art" viewBox="0 0 1000 150" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax slice"><path d="M0 70q125-50 250 0t250 0 250 0 250 0v80H0z" fill="#cfe8ef"/><path d="M0 100q125-40 250 0t250 0 250 0 250 0v50H0z" fill="#a9d4e0"/><rect x="380" y="18" width="240" height="70" rx="12" fill="#fff" stroke="#0b5f78" stroke-width="2"/><rect x="400" y="36" width="130" height="8" rx="4" fill="#0b5f78"/><rect x="400" y="54" width="200" height="6" rx="3" fill="#9bbfca"/><rect x="400" y="68" width="160" height="6" rx="3" fill="#9bbfca"/></svg>
+</div></header>
+<main class="wrap">
+<div class="grid">
+<section class="card"><h2>Offline</h2><p>Tidepool works offline. Every note lives on your device first and opens instantly, even on a plane.</p></section>
+<section class="card"><h2>Private</h2><p>Syncs end-to-end encrypted between your devices. We cannot read your notes.</p></section>
+<section class="card"><h2>Yours</h2><p>Export to Markdown at any time. Runs on Windows, macOS, Linux, iOS and Android.</p></section>
+</div>
+<section id="download">
+<h2>Tidepool costs $4 a month after a free 30-day trial.</h2>
+<p>No card needed to start.</p>
+<a class="btn" href="#download">Get Tidepool</a>
+</section>
+</main>
+<footer class="wrap">Questions? <a href="mailto:hello@tidepool.example">hello@tidepool.example</a></footer>
+</body>
+</html>

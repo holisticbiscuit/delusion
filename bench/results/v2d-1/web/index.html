@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Tidepool: Notes. For you.</title>
+<meta name="description" content="Tidepool works offline, syncs end-to-end encrypted, and exports to Markdown. $4 a month after a free 30-day trial.">
+<style>
+:root{--bg:#f3f9fa;--surf:#fff;--ink:#0d2a33;--mute:#3b5a64;--line:#cfe2e7;--acc:#0a6475;--accink:#fff;--wave1:#cfe8ef;--wave2:#a9d6e2;--wave3:#7bbccd;--shadow:0 12px 32px rgba(10,100,117,.16)}
+@media(prefers-color-scheme:dark){:root{--bg:#09191f;--surf:#102830;--ink:#e8f4f7;--mute:#a9c4cc;--line:#1f4350;--acc:#86d9ea;--accink:#06222a;--wave1:#12323c;--wave2:#175063;--wave3:#1d6b82;--shadow:0 12px 32px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:1.0625rem/1.55 system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);overflow-wrap:break-word}
+.w{max-width:1040px;margin:0 auto;padding:0 24px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-block:18px;gap:12px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.01em}
+.btn{display:inline-block;background:var(--acc);color:var(--accink);padding:15px 30px;border-radius:999px;font-weight:700;font-size:1.125rem;text-decoration:none;box-shadow:var(--shadow);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn{border:2px solid transparent}
+.hero>*,.cols>*{min-width:0}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn.sm{padding:9px 20px;font-size:1rem;box-shadow:none}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding-block:48px 64px}
+h1{font-size:clamp(2.9rem,9vw,5.25rem);line-height:1;margin:0 0 12px;letter-spacing:-.03em}
+.tag{font-size:clamp(22px,3.5vw,30px);font-weight:600;margin:0 0 14px}
+.lede{color:var(--mute);font-size:1.25rem;margin:0 0 28px}
+.price{margin:14px 0 0;color:var(--mute);font-size:.9375rem}
+.art{position:relative;aspect-ratio:1/1;max-width:420px;width:100%;margin:0 auto;border-radius:28px;overflow:hidden;background:var(--wave1);box-shadow:var(--shadow)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.note{position:absolute;left:12%;right:12%;top:20%;background:var(--surf);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow)}
+.note b{display:block;font-size:20px;margin-bottom:10px}
+.note ul{list-style:none;margin:0;padding:0}.note li{padding:6px 0 6px 28px;position:relative;font-size:.95rem}.note li:before{content:'';position:absolute;left:4px;top:.8em;width:12px;height:6px;border:solid var(--acc);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.pl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;list-style:none;margin:20px 0 0;padding:0}.pl li{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:.95rem}
+.w1{fill:var(--wave2)}.w2{fill:var(--wave3)}
+@media(forced-colors:active){.btn{border-color:ButtonText}.note{border:1px solid CanvasText}}
+@media print{.btn{border-color:#000;color:#000;background:#fff;box-shadow:none}a[href^=mailto]:after{content:" (" attr(href) ")"}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;padding-bottom:56px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:26px}
+.card h2{margin:0 0 8px;font-size:22px;color:var(--acc)}
+.card p{margin:0}
+#download{background:var(--surf);border-block:1px solid var(--line);text-align:center;padding-block:56px}
+#download p{font-size:clamp(20px,3vw,26px);font-weight:600;margin:0 auto 24px;max-width:26em}
+footer{padding:32px 0;text-align:center;color:var(--mute)}
+footer a{color:var(--ink);font-weight:600}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-block:24px 40px;gap:28px}.btn{display:block;text-align:center}.btn.sm{display:inline-block}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.btn:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="w nav"><span class="logo">Tidepool</span><a class="btn sm" href="#download">Get Tidepool</a></header>
+<main>
+<section class="w hero">
+<div>
+<h1>Tidepool</h1>
+<p class="tag">Notes. For you.</p>
+<p class="lede">your notes, everywhere</p>
+<a class="btn" href="#download">Get Tidepool</a>
+<p class="price">$4 a month after a free 30-day trial. No card needed to start.</p>
+</div>
+<div class="art" >
+<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C18 54 32 70 50 62S82 54 100 62V100H0Z" class="w1"/><path d="M0 74C20 66 34 82 52 74S84 66 100 74V100H0Z" class="w2"/></svg>
+<div class="note"><b>Tidepool</b><ul><li>Works offline</li><li>End-to-end encrypted</li><li>Export to Markdown</li></ul></div>
+</div>
+</section>
+<div class="w cols">
+<section class="card"><h2>Offline</h2><p>Tidepool works offline. Every note lives on your device first and opens instantly, even on a plane.</p></section>
+<section class="card"><h2>Private</h2><p>Syncs end-to-end encrypted between your devices. We cannot read your notes.</p></section>
+<section class="card"><h2>Yours</h2><p>Export to Markdown at any time. Runs on Windows, macOS, Linux, iOS and Android.</p></section>
+</div>
+<section id="download" aria-label="Get Tidepool"><div class="w"><p>Tidepool costs $4 a month after a free 30-day trial. No card needed to start.</p><a class="btn" href="#download">Get Tidepool</a><ul class="pl" aria-label="Platforms"><li>Windows</li><li>macOS</li><li>Linux</li><li>iOS</li><li>Android</li></ul></div></section>
+</main>
+<footer>Questions? <a href="mailto:hello@tidepool.example">hello@tidepool.example</a></footer>
+</body>
+</html>

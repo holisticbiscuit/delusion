@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidepool: Notes. For you.</title>
+<meta name="description" content="Tidepool is a local-first notes app. $4 a month after a free 30-day trial. No card needed to start.">
+<style>
+:root{color-scheme:light dark;--ink:#0d2f38;--mut:#40626b;--acc:#0b6277;--btn:#ffd966;--bg:#eef8fb;--card:#fff;--line:#c9e1e8;--wave:#cfe8ef;--wave2:#a9d4e0}
+@media(prefers-color-scheme:dark){:root{--ink:#e8f4f7;--mut:#a9c4cc;--acc:#7fd0e3;--bg:#0a1a1f;--card:#11272d;--line:#23424b;--wave:#10303a;--wave2:#0f3b48}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+header{display:flex;justify-content:space-between;align-items:center;padding:1rem 0}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:-.01em;display:flex;align-items:center;gap:.5rem}
+.logo svg{width:1.6rem;height:1.6rem}
+.btn{display:inline-block;border:2px solid transparent;background:var(--btn);color:#10343d;font-weight:700;padding:.85rem 1.6rem;border-radius:.65rem;text-decoration:none;box-shadow:0 2px 0 rgba(0,0,0,.25);white-space:nowrap}
+.btn.sm{padding:.5rem 1rem;font-size:.95rem}
+.btn:hover{filter:brightness(1.05)}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;align-items:center;padding-block:2rem 3rem}
+h1{font-size:clamp(2.6rem,8vw,4.6rem);line-height:1;margin:0 0 .6rem;letter-spacing:-.035em;text-wrap:balance}
+.lede{font-size:1.4rem;color:var(--mut);margin:0 0 1.6rem}
+.fine{color:var(--mut);margin:1rem 0 0}
+.mock{background:var(--card);border:1px solid var(--line);border-radius:1rem;box-shadow:0 20px 50px -20px rgba(11,98,119,.35);overflow:hidden}
+.bar{display:flex;gap:.4rem;padding:.7rem .9rem;border-bottom:1px solid var(--line)}
+.bar i{width:.7rem;height:.7rem;border-radius:50%;background:var(--line)}
+.body{display:grid;grid-template-columns:7rem 1fr;min-height:15rem}
+.side{border-right:1px solid var(--line);padding:1rem .8rem;display:grid;gap:.6rem;align-content:start}
+.side b,.page b{display:block;height:.6rem;border-radius:.3rem;background:var(--line)}
+.side b:first-child{background:var(--wave2)}
+.page{padding:1.2rem;display:grid;gap:.7rem;align-content:start}
+.page b:first-child{height:1.1rem;width:55%;background:var(--wave2)}
+.waves{fill:var(--wave);display:block;width:100%;height:auto;margin-top:-1px}
+.feat{background:var(--wave);padding:2.5rem 0 3rem}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.4rem}
+.card svg{width:2.2rem;height:2.2rem;color:var(--acc);margin-bottom:.6rem}
+h2{margin:0 0 .35rem;font-size:1.25rem}
+.card p{margin:0;color:var(--mut)}
+.buy{text-align:center;padding-block:3.5rem 2.5rem}
+.buy h2{text-wrap:balance;font-size:clamp(1.8rem,5vw,2.6rem);letter-spacing:-.02em}
+footer{text-align:center;padding:0 0 3rem;color:var(--mut)}
+footer a{color:var(--acc)}
+@media print{.mock,.waves{display:none}.feat{background:none}.card{break-inside:avoid}.btn{border-color:#000}}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:1rem}.grid{grid-template-columns:1fr}.mock{display:none}}
+@media(prefers-reduced-motion:no-preference){.btn{transition:transform .15s}.btn:hover{transform:translateY(-1px)}}
+</style>
+</head>
+<body>
+<header class="w">
+<span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b6277" stroke="#7fd0e3" stroke-width="1"/><path d="M5 18c4-4 7 4 11 0s7 4 11 0" fill="none" stroke="#ffd966" stroke-width="3" stroke-linecap="round"/></svg>Tidepool</span>
+<a class="btn sm" href="#download">Get Tidepool</a>
+</header>
+<main>
+<div class="w hero">
+<div>
+<h1>Notes. For you.</h1>
+<p class="lede">Your notes, everywhere</p>
+<a class="btn" href="#download">Get Tidepool</a>
+<p class="fine">Tidepool costs $4 a month after a free 30-day trial. No card needed to start.</p>
+</div>
+<div class="mock" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="body"><div class="side"><b></b><b></b><b></b><b></b></div><div class="page"><b></b><b></b><b></b><b style="width:80%"></b><b style="width:65%"></b></div></div></div>
+</div>
+<svg class="waves" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30C240 0 480 60 720 30S1200 0 1440 30V60H0Z"/></svg>
+<section class="feat" aria-label="Features"><div class="w grid">
+<div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><h2>Offline</h2><p>Tidepool works offline. Every note lives on your device first and opens instantly, even on a plane.</p></div>
+<div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h2>Private</h2><p>Syncs end-to-end encrypted between your devices. We cannot read your notes.</p></div>
+<div class="card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><h2>Yours</h2><p>Export to Markdown at any time. Runs on Windows, macOS, Linux, iOS and Android.</p></div>
+</div></section>
+<section class="buy w" id="download">
+<h2>Try Tidepool free for 30 days</h2>
+<p><a class="btn" href="#download">Get Tidepool</a></p>
+<p class="fine">No card needed to start.</p>
+</section>
+</main>
+<footer>Questions? <a href="mailto:hello@tidepool.example">hello@tidepool.example</a></footer>
+</body>
+</html>

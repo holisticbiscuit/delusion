@@ -24,14 +24,18 @@ if (existsSync(skillPath)) {
   need(/^name: delusion$/m.test(fm), 'frontmatter name: delusion')
   need(/^description:/m.test(fm), 'frontmatter description')
   need(!/disable-model-invocation/.test(fm), 'auto-invoke must stay enabled')
-  for (const h of ['Announce', 'Inflate', 'Show the target', 'Work', 'Hard limits', 'Stop', 'Report'])
+  for (const h of ['Announce', 'Find the task', 'Inflate', 'Show the target', 'Work', 'Hard limits', 'Stop', 'Report'])
     need(new RegExp(`^## \\d+\\. ${h}`, 'm').test(s), `section "${h}" missing`)
   need(s.includes('Using /delusion'), 'auto-invoke announcement missing')
   need(/3 attempts in a row/.test(s), 'stop rule count missing')
-  for (const k of ['Lens:', 'Reference:', '| Guard |', '~/.delusion/wins.md', 'Judge blind'])
-    need(s.includes(k), `v1.9 element "${k}" missing`)
+  for (const k of ['Lens:', 'Reference:', 'Tier:', 'Reading:', '| Guard |', '| Steps |', '| Frontier |', '| Cause |',
+    '| Real conditions |', 'wins.py', 'judge.py', 'kit.py', 'Red team', 'Ablate', 'bank it', 'a tie is not a win'])
+    need(s.includes(k), `v2 element "${k}" missing`)
 }
-for (const f of ['README.md', 'LICENSE', 'assets/cover.png', 'skills/delusion/references/lenses.md', 'skills/delusion/references/race.md']) need(existsSync(f), `${f} missing`)
+const D = 'skills/delusion/'
+for (const f of ['README.md', 'LICENSE', 'assets/cover.png', ...['references/lenses.md', 'references/race.md', 'references/proof.md',
+  'scripts/race.py', 'scripts/check_report.py', 'scripts/kit.py', 'scripts/wins.py', 'scripts/judge.py', 'scripts/promptlab.py',
+  'checkers/web_check.mjs', 'checkers/dsp_check.py', 'checkers/reader_quiz.py'].map(f => D + f)]) need(existsSync(f), `${f} missing`)
 
 // every non-Claude adapter must be regenerated from SKILL.md + plugin.json
 try { execFileSync(process.execPath, ['scripts/build-adapters.mjs', '--check'], { stdio: 'pipe' }) }

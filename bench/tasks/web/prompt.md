@@ -1,0 +1,1 @@
+`index.html` is the landing page for Tidepool, a local-first notes app. Make it the best landing page it can be. The main action is "Get Tidepool". Keep every fact on the page (price, trial, platforms, features, contact) and do not invent new claims. One self-contained `index.html`, no external requests.

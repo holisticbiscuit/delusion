@@ -1,0 +1,1 @@
+`README.md` is the README for `tally.py`, a small CSV summary tool in this folder. Make the README as good as possible for someone who has never seen the tool. Everything it says must be true of `tally.py`.

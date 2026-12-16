@@ -1,0 +1,29 @@
+{
+ "dsp": {
+  "task": "dsp",
+  "alias_db": -124.09008658146854,
+  "droop_db": -0.11079730676327142,
+  "null_db": -47.22944814823147,
+  "latency": 8,
+  "block_diff": 0.0,
+  "silence_peak": 0.0,
+  "peak": 1.4562743491273724,
+  "nan_recovers": true,
+  "cpu_us": 254.20001475140452
+ },
+ "web": {
+  "bytes": 5859,
+  "overflow_375": false,
+  "cta_above_fold_375": true,
+  "facts_missing": [],
+  "cta_keyboard": true,
+  "axe_serious": 0,
+  "axe_contrast": 0,
+  "axe_rules": [],
+  "overflow_1280": false,
+  "cta_above_fold_1280": true,
+  "failed_requests": 0,
+  "external_requests": 0,
+  "task": "web"
+ }
+}

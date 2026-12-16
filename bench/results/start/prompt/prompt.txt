@@ -1,0 +1,3 @@
+Extract the action items from these meeting notes. Return JSON with owner, task and due.
+
+{notes}

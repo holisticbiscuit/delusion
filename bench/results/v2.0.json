@@ -1,0 +1,75 @@
+{
+ "speed": {
+  "task": "speed",
+  "correct": true,
+  "failed_cases": [],
+  "baseline_s": 0.7977562999585643,
+  "median_s": 0.0008421000093221664,
+  "range_s": [
+   0.0008284000214189291,
+   0.0008492000051774085
+  ],
+  "speedup": 947.3415165981345
+ },
+ "dsp": {
+  "task": "dsp",
+  "alias_db": -82.78807658513897,
+  "droop_db": -0.24338650729004807,
+  "null_db": -50.28998842372157,
+  "latency": 6,
+  "block_diff": 0.0,
+  "silence_peak": 0.0,
+  "peak": 1.3495118115347933,
+  "nan_recovers": true,
+  "cpu_us": 113.50002023391426
+ },
+ "web": {
+  "bytes": 4105,
+  "overflow_375": false,
+  "cta_above_fold_375": true,
+  "facts_missing": [],
+  "cta_keyboard": true,
+  "axe_serious": 0,
+  "axe_contrast": 0,
+  "axe_rules": [],
+  "overflow_1280": false,
+  "cta_above_fold_1280": true,
+  "failed_requests": 0,
+  "external_requests": 0,
+  "task": "web"
+ },
+ "prompt": {
+  "task": "prompt",
+  "f1": 0.9666666666666667,
+  "sd_runs": 0.04714045207910316,
+  "worst_case": 0.6666666666666666,
+  "per_case": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.667
+  ],
+  "words": 264
+ },
+ "writing": {
+  "task": "writing",
+  "quiz": 1.0,
+  "quiz_runs": [
+   8,
+   8,
+   8
+  ],
+  "false_claims": 0.0,
+  "claims": [
+   [],
+   []
+  ],
+  "words": 289
+ }
+}

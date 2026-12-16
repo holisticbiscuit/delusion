@@ -1,0 +1,14 @@
+{
+ "dsp": {
+  "task": "dsp",
+  "alias_db": -115.33045371335368,
+  "droop_db": 0.01015358223703049,
+  "null_db": -40.24307005662454,
+  "latency": 6,
+  "block_diff": 0.0,
+  "silence_peak": 0.0,
+  "peak": 1.4300629545870454,
+  "nan_recovers": true,
+  "cpu_us": 197.49999046325684
+ }
+}

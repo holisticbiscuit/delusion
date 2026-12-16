@@ -1,0 +1,163 @@
+[
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). Priya will draft the Q2 budget by Friday. Tom to review it after that, no date set.",
+  "expected": [
+   {
+    "owner": "Priya",
+    "keywords": [
+     "draft",
+     "budget"
+    ],
+    "due": "2026-03-06"
+   },
+   {
+    "owner": "Tom",
+    "keywords": [
+     "review",
+     "budget"
+    ],
+    "due": null
+   }
+  ]
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). We agreed someone needs to book the venue by the 20th.",
+  "expected": [
+   {
+    "owner": null,
+    "keywords": [
+     "book",
+     "venue"
+    ],
+    "due": "2026-03-20"
+   }
+  ]
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). Lena already sent the invoices. Marco will chase the two unpaid ones next Monday.",
+  "expected": [
+   {
+    "owner": "Marco",
+    "keywords": [
+     "chase",
+     "unpaid"
+    ],
+    "due": "2026-03-09"
+   }
+  ]
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). Action: Sam & Jo to update the onboarding doc by end of month.",
+  "expected": [
+   {
+    "owner": "Sam",
+    "keywords": [
+     "update",
+     "onboarding"
+    ],
+    "due": "2026-03-31"
+   },
+   {
+    "owner": "Jo",
+    "keywords": [
+     "update",
+     "onboarding"
+    ],
+    "due": "2026-03-31"
+   }
+  ]
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). Dev said he'd look into the crash, but we moved it: Ana takes over the crash fix, due tomorrow.",
+  "expected": [
+   {
+    "owner": "Ana",
+    "keywords": [
+     "crash",
+     "fix"
+    ],
+    "due": "2026-03-05"
+   }
+  ]
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). No action items this week; just a status sync.",
+  "expected": []
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). Kim: send slides to the client (EOD). Raj: order new laptops (in two weeks).",
+  "expected": [
+   {
+    "owner": "Kim",
+    "keywords": [
+     "slides",
+     "client"
+    ],
+    "due": "2026-03-04"
+   },
+   {
+    "owner": "Raj",
+    "keywords": [
+     "order",
+     "laptops"
+    ],
+    "due": "2026-03-18"
+   }
+  ]
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). Chris will email legal about the contract. Chris will also schedule the retro on March 12.",
+  "expected": [
+   {
+    "owner": "Chris",
+    "keywords": [
+     "legal",
+     "contract"
+    ],
+    "due": null
+   },
+   {
+    "owner": "Chris",
+    "keywords": [
+     "schedule",
+     "retro"
+    ],
+    "due": "2026-03-12"
+   }
+  ]
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). Nadia is going to migrate the database on March 12, and Owen will back it up the day before.",
+  "expected": [
+   {
+    "owner": "Nadia",
+    "keywords": [
+     "migrate",
+     "database"
+    ],
+    "due": "2026-03-12"
+   },
+   {
+    "owner": "Owen",
+    "keywords": [
+     "back",
+     "up"
+    ],
+    "due": "2026-03-11"
+   }
+  ]
+ },
+ {
+  "notes": "Meeting 2026-03-04 (Wednesday). Reminder: Ivy's task to renew the domain is done. New: Ivy will renew the SSL certificate before it expires on 2026-03-15.",
+  "expected": [
+   {
+    "owner": "Ivy",
+    "keywords": [
+     "ssl",
+     "certificate"
+    ],
+    "due": "2026-03-15"
+   }
+  ]
+ }
+]

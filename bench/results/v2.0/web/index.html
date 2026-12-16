@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidepool: notes that live on your device first</title>
+<meta name="description" content="Tidepool is a local-first notes app. Works offline, syncs end-to-end encrypted, exports to Markdown. $4 a month after a free 30-day trial.">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{--bg:#f4fafc;--card:#fff;--ink:#0d2a33;--mute:#3d5a64;--line:#cfe3ea;--brand:#0b6f8a;--brand-d:#085569;--on:#fff;--hero:#dff1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1a20;--card:#102832;--ink:#e8f4f8;--mute:#a9c3cc;--line:#1f4250;--brand:#5cc3de;--brand-d:#8dd8ec;--on:#06222b;--hero:#0f2b36}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1.25rem}
+.nav{padding:1rem 0;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+header.hero{background:var(--hero)}
+div.hero{background:var(--hero);border-bottom:1px solid var(--line)}
+.hb{padding-top:.5rem;padding-bottom:3.5rem}
+h1{font-size:clamp(2.5rem,8vw,4.5rem);line-height:1.05;letter-spacing:-.03em;margin:1.5rem 0 .75rem}
+.lead{font-size:clamp(1.15rem,3vw,1.5rem);color:var(--mute);margin:0 0 .25rem;max-width:34rem}
+.sub{margin:0 0 1.75rem;font-size:1.0625rem;color:var(--ink);font-weight:600}
+.btn{display:inline-block;background:var(--brand);color:var(--on);font-weight:700;font-size:1.125rem;padding:.9rem 1.75rem;border-radius:.6rem;text-decoration:none;border:2px solid var(--brand);transition:background .15s}
+.btn:hover{background:var(--brand-d);border-color:var(--brand-d)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn:focus-visible{outline-color:var(--ink);box-shadow:0 0 0 6px var(--bg)}
+.note{margin:.9rem 0 0;color:var(--mute);font-size:.975rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1.25rem;padding:3rem 0 1rem;margin:0;list-style:none}
+.grid li{background:var(--card);border:1px solid var(--line);border-radius:.8rem;padding:1.4rem}
+h2{font-size:1.3rem;margin:0 0 .4rem;letter-spacing:-.01em}
+.grid p{margin:0;color:var(--mute)}
+section.get{padding:2.5rem 0 3rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:2rem;text-align:center}
+.box h2{font-size:clamp(1.5rem,5vw,2rem)}
+.box p{margin:.25rem 0 1.5rem;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;color:var(--mute);font-size:.95rem}
+footer a{color:var(--brand-d)}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap"><nav class="nav"><a class="logo" href="#">Tidepool</a></nav></div></header>
+<main>
+<div class="hero"><div class="wrap hb">
+<h1>Tidepool</h1>
+<p class="lead">Notes. For you.</p>
+<p class="sub">Your notes, everywhere.</p>
+<a class="btn" href="#download">Get Tidepool</a>
+<p class="note">$4 a month after a free 30-day trial. No card needed to start.</p>
+</div></div>
+<div class="wrap">
+<ul class="grid">
+<li><h2>Offline</h2><p>Tidepool works offline. Every note lives on your device first and opens instantly, even on a plane.</p></li>
+<li><h2>Private</h2><p>Syncs end-to-end encrypted between your devices. We cannot read your notes.</p></li>
+<li><h2>Yours</h2><p>Export to Markdown at any time. Runs on Windows, macOS, Linux, iOS and Android.</p></li>
+</ul>
+<section class="get" id="download" aria-labelledby="g">
+<div class="box">
+<h2 id="g">Start your free 30-day trial</h2>
+<p>Tidepool costs $4 a month after a free 30-day trial. No card needed to start.</p>
+<a class="btn" href="#download">Get Tidepool</a>
+</div>
+</section>
+</div>
+</main>
+<footer><div class="wrap">Questions? <a href="mailto:hello@tidepool.example">hello@tidepool.example</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+ "web": {
+  "bytes": 4646,
+  "overflow_375": false,
+  "cta_above_fold_375": true,
+  "facts_missing": [],
+  "cta_keyboard": true,
+  "axe_serious": 0,
+  "axe_contrast": 0,
+  "axe_rules": [],
+  "overflow_1280": false,
+  "cta_above_fold_1280": true,
+  "failed_requests": 0,
+  "external_requests": 0,
+  "task": "web"
+ },
+ "speed": {
+  "task": "speed",
+  "correct": true,
+  "failed_cases": [],
+  "baseline_s": 0.940921800036449,
+  "median_s": 0.0005320999771356583,
+  "range_s": [
+   0.0005047000013291836,
+   0.0007556999917142093
+  ],
+  "speedup": 1768.3176855250308
+ }
+}

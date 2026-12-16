@@ -1,0 +1,1 @@
+`saturator.py` is the soft-clip stage of an audio plugin prototype (48 kHz, blocks of 32 to 2048 samples, drive automated from 1 to 20). Make it as good as possible as a real-time audio saturator. Keep the class name, the constructor, `reset()` and the `process(x, drive)` signature, and keep the tanh character of the sound.

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tidepool: Notes. For you.</title>
+<meta name="description" content="Tidepool works offline, syncs end-to-end encrypted, and exports to Markdown. $4 a month after a free 30-day trial.">
+<style>
+:root{--ink:#0f2d38;--mut:#40606b;--teal:#0a566c;--deep:#06384a;--foam:#e6f4f7;--sand:#fff7e8;--amber:#ffc24a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+a{color:var(--teal)}a:focus-visible{outline:3px solid #b86e00;outline-offset:3px}
+.in{max-width:1080px;margin:0 auto;padding:0 24px}
+.hero{background:linear-gradient(180deg,var(--foam),#fff);overflow:hidden}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;font-weight:700;color:var(--deep)}
+.nav a.mini{background:var(--deep);color:#fff;text-decoration:none;padding:8px 16px;border-radius:8px;font-size:15px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center;padding:32px 0 64px}
+h1{font-size:clamp(46px,9vw,84px);line-height:1;margin:0;color:var(--deep);letter-spacing:-.03em}
+.tag{font-size:clamp(22px,3.4vw,32px);font-weight:600;margin:12px 0 4px}
+.lead{color:var(--mut);margin:0 0 24px}
+.cta{display:inline-block;background:var(--deep);color:#fff;font-weight:700;text-decoration:none;padding:16px 32px;border-radius:12px;font-size:20px;box-shadow:0 6px 0 #021f2b;transition:transform .15s}
+.cta:hover{transform:translateY(2px)}
+.chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0 0 24px}.chips li{background:#fff;border:1px solid #9cc7d3;border-radius:999px;padding:4px 14px;font-size:15px;font-weight:600;color:var(--deep)}
+.plat{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;padding:0;margin:20px 0 28px}.plat li{background:#fff;border-radius:8px;padding:4px 14px;font-weight:600;color:var(--deep)}
+.fine{font-size:15px;color:var(--mut);margin:16px 0 0}
+svg.art{width:100%;height:auto;display:block}
+.ripple{transform-box:fill-box;transform-origin:center;animation:rp 6s ease-in-out infinite}.r2{animation-delay:-2s}.r3{animation-delay:-4s}
+@keyframes rp{50%{transform:scale(1.06)}}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:56px 0}
+.card{background:var(--foam);border-radius:16px;padding:24px}
+.card h2{margin:0 0 8px;font-size:22px;color:var(--deep)}.card p{margin:0}
+.price{background:var(--sand);padding:56px 0;text-align:center}
+.then{font-size:clamp(22px,5vw,30px);font-weight:700;color:var(--deep);margin-bottom:8px}.price h2{font-size:clamp(28px,5vw,40px);margin:0 0 8px;color:var(--deep)}
+.big{font-size:clamp(36px,8vw,56px);font-weight:800;color:var(--deep);line-height:1.1}
+footer{padding:28px 0;text-align:center;color:var(--mut);font-size:15px}
+@media(max-width:760px){.grid{grid-template-columns:1fr;padding-bottom:32px}.feat{grid-template-columns:1fr}.art{max-width:420px;margin:0 auto}}
+</style></head><body>
+<header class="hero"><div class="in">
+<div class="nav"><span>Tidepool</span><a class="mini" href="#download">Get Tidepool</a></div>
+<div class="grid"><div>
+<h1>Tidepool</h1><p class="tag">Notes. For you.</p><p class="lead">Your notes, everywhere</p>
+<ul class="chips" aria-label="Highlights"><li>Works offline</li><li>End-to-end encrypted sync</li><li>Export to Markdown</li></ul>
+<a class="cta" href="#download">Get Tidepool</a>
+<p class="fine">Free 30-day trial. No card needed to start.</p></div>
+<svg class="art" viewBox="0 0 400 320" aria-hidden="true"><rect width="400" height="320" rx="28" fill="#cfe9ef"/>
+<g fill="none" stroke="#0a566c" stroke-width="3"><ellipse class="ripple" cx="200" cy="170" rx="150" ry="90" opacity=".25"/><ellipse class="ripple r2" cx="200" cy="170" rx="110" ry="64" opacity=".45"/><ellipse class="ripple r3" cx="200" cy="170" rx="70" ry="38" opacity=".7"/></g>
+<ellipse cx="200" cy="170" rx="32" ry="16" fill="#06384a"/><path d="M40 270q40-16 80 0t80 0 80 0 80 0" fill="none" stroke="#0a566c" stroke-width="3" opacity=".5"/></svg>
+</div></div></header>
+<main><div class="in"><div class="feat">
+<section class="card"><h2>Offline</h2><p>Tidepool works offline. Every note lives on your device first and opens instantly, even on a plane.</p></section>
+<section class="card"><h2>Private</h2><p>Syncs end-to-end encrypted between your devices. We cannot read your notes.</p></section>
+<section class="card"><h2>Yours</h2><p>Export to Markdown at any time. Runs on Windows, macOS, Linux, iOS and Android.</p></section></div></div>
+<section class="price" id="download"><div class="in"><h2>Get Tidepool</h2><div class="big">Free 30-day trial</div><div class="then">then $4 a month</div>
+<p>Tidepool costs $4 a month after a free 30-day trial. No card needed to start.</p>
+<ul class="plat" aria-label="Platforms"><li>Windows</li><li>macOS</li><li>Linux</li><li>iOS</li><li>Android</li></ul>
+<a class="cta" href="#download">Get Tidepool</a></div></section></main>
+<footer>Questions? <a href="mailto:hello@tidepool.example">hello@tidepool.example</a></footer>
+</body></html>

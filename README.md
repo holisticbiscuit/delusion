@@ -68,6 +68,8 @@ Before any work, you see the target:
 ```
 Delusional target
 Original:  make parse_log() 10x faster
+Reading:   same output, byte for byte, on every log the old code accepted
+Tier:      standard
 Lens:      speed: median time (race.py), peak memory, output equality
 Target:    make parse_log() 1000x faster on the 50 MB sample log
 Reference: speed: the floor
@@ -86,6 +88,10 @@ When it's done, you get the scoreboard:
 | Achieved | the measured number, or "not measured" |
 | Measured by | the exact command or benchmark |
 | Guard | every lens axis before and after, each regression named |
+| Frontier | when axes trade (quality vs latency, size vs speed), the options that are best on some axis |
+| Cause | which change produced the gain, from removing each one in turn |
+| Real conditions | what was tested on real inputs, real devices or a real host, and what was not |
+| Steps | every step done, and every step skipped (a HIT with a skipped step is a false report) |
 | Gap + next | what blocked the rest, and what to try next |
 
 And a three-line summary against what you actually asked for:
@@ -95,6 +101,90 @@ Your goal:  10x faster
 Achieved:   140x faster
 Difference: 14x past your goal
 ```
+
+## v2.0: built to prove it
+
+![v2.0 vs v1.9 vs no skill on five lenses](assets/bench-v2.0.png)
+
+v1 aimed high and measured speed well. Everywhere else it graded its own work. v2 adds twenty ideas, each aimed
+at one way a "best possible" result can be fake, lucky or just mediocre (the benchmark further down is the first of
+them), plus three rules the benchmark itself forced: no default answers, the plain best effort, and floors on log scales.
+
+| | What v2 adds | How |
+|---|---|---|
+| **Aim** | Pin the real goal | A `Reading:` line says what the user actually needs before any target is set |
+| | Floors on log scales | A dB or orders-of-magnitude axis aims at its floor (where the number format, noise or the measurement stops), because 1000x is only 30 dB; the main number is the worst point over the whole operating range |
+| | Effort tiers | `quick`, `standard`, `max`: the work scales with the ask; a typo stays a typo |
+| | Multi-lens | One main lens plus guard lenses, so a fast page cannot quietly become an inaccessible one |
+| | Wrap other skills | Delusion sets the target and the proof; a domain skill you already use does the work |
+| **Measure** | Shipped checkers | `web_check.mjs` (Playwright, axe, overflow, CTA, facts), `dsp_check.py` (aliasing, THD+N, block invariance, NaN recovery, CPU, denormals), `reader_quiz.py` (a fresh reader answers questions from your doc) |
+| | Prompt lab | `promptlab.py` runs a prompt over cases with reps, a dev/test split and a scorer; reports mean, spread and worst case |
+| | Complexity guard | `kit.py size` counts lines, branches and depth, so a win that triples the code is visible |
+| | Real conditions | A report row for what ran on real inputs and hosts, and what only ran in the lab |
+| | Bottleneck first | Find the gap before drafting: the checker says which axis is furthest from the target |
+| **Compete** | No default answers | Every structural choice (algorithm, filter type, layout, framework) is raced against this task's requirements, never picked from habit |
+| | The plain best effort | Before any draft, make what you would ship without the skill. The final must beat that, not only the original |
+| | Drafts that differ | `kit.py similar` rejects two drafts of one idea; a draft from another model (`--runner`) is one option |
+| | Research references | The best existing examples are scored on the same checker; a stand-in you wrote does not count |
+| **Judge** | Harder judges | `judge.py pair`: fresh headless judges, both orders, a tie is not a win, so position bias cannot decide |
+| | Red team | `judge.py redteam` attacks the final for broken facts, edge cases and false claims |
+| | Ablation | Remove each change in turn; the `Cause` row names what actually did the work |
+| | Lucky-winner re-measure | Re-measure the winner on a fresh seed; `kit.py ci` gives a bootstrap interval |
+| | Pareto frontier | When axes trade, `kit.py pareto` keeps every option best on some axis and names the runner-up |
+| **Remember** | A working wins log | `wins.py add/show/moves`: past winners per lens seed the next run's candidates |
+| | Checkpoint ladder | Bank each best version; a later round can never lose a result an earlier one had |
+| | Taste profile | `wins.py taste` keeps what you picked when taste decided, and feeds it to the next judges |
+
+Every script ships with a `--selftest`, and CI runs them all.
+
+### The benchmark
+
+Five tasks, one per lens, each scored by a hidden checker the agents never see ([`bench/`](bench)).
+Same model, same task prompt and tools for every arm; each skill arm gets an empty wins log. DSP has 5 agent runs
+per arm, speed and the landing page 3, prompt and README one. What counts as a win was written down before the
+final results ([`bench/PROTOCOL.md`](bench/PROTOCOL.md)).
+
+| Lens | Task | No skill | v1.9 | v2.0 | Winner |
+|---|---|---|---|---|---|
+| Speed | `count_close_pairs()`, 5,000 points (original 883 ms) | 1.51 ms | 0.91 ms | **0.70 ms** | v2.0 |
+| DSP | tanh saturator, aliasing at drive 10 (median of 5 runs) | -19 dB | -55 dB | **-80 dB** | v2.0 |
+| Landing page | blind-judge votes won, all pairs, both orders | 50% | 44% | **56%** | no clear winner |
+| Prompt | Haiku action-item F1 on 10 hidden cases (original 0.63) | 0.961 | 0.928 | **0.994** | v2.0 |
+| README | false claims found by a fact check | 3.5 | 1.0 | **0.0** | v2.0 |
+
+What the table does not show:
+
+- **DSP is the noisiest cell, and v2 lost it first.** v2's earlier round lost to v1.9 (-65 vs -82 dB). The cause, in
+  both skills' reports: on a dB axis "1000x" became a 20-30 dB target, so runs stopped early. After the log-scale
+  floor rule, v2's five runs scored -122, -115, -80, -74 and -13 dB; v1.9's -83, -82, -55, -32 and -29; no skill's
+  four at -19 and one at -60. The -13 dB v2 run was stopped unfinished after 16 minutes (the others took 4-12) and is
+  scored on the file it left; it cannot move the median. v2 also has the lowest latency of the skill arms (median 5
+  samples against 16): its runs raced 2x, 4x and 8x oversampling, ADAA orders and IIR against linear-phase FIR, and
+  mostly chose IIR. The cost: median CPU per 512 block 171 µs (v1.9 127 µs, no skill 27 µs), and like every
+  oversampled run, peaks of 1.2-1.45 on a full-scale square instead of 1.0.
+- **The landing page has no clear winner.** v2 leads on votes (10-8 against v1.9, 10-8 against no skill), but by
+  matchup it beat v1.9 in 2 of 3 and no skill in 1 of 3, with one tie; a tie is not a win. All nine pages pass the
+  checker (axe 0, no overflow, CTA above the fold, every fact kept), so only taste is left to judge, and three runs
+  per arm is not much for taste. The two earlier v2 rounds lost this cell outright; the plain-best-effort rule is
+  what moved it.
+- **Speed: every run is 100x+ faster than the original.** The fastest single run is v2's (0.48 ms); v1.9's best is
+  0.52 ms. One no-skill run took 7.6 ms.
+- **v2 was revised on these tasks.** Earlier v2 rounds lost speed, the landing page and DSP to v1.9. Each fix came
+  from a failure cause, not the task (the floor rule, look at every screenshot, no default structure, the plain best
+  effort, floors on log scales), and the affected cells were re-run with fresh agents. So each cell measures the v2
+  snapshot of its round: speed v2c, landing page v2d, DSP v2e, prompt and README an earlier v2. The shipped skill
+  contains every fix. The last DSP round's brief added one line about UTF-8 console output, for every arm in it.
+  The full history is in [`bench/PROTOCOL.md`](bench/PROTOCOL.md).
+- **Not every piece is proven here.** Agents used tiers, the wins log, checkers, judges, red teams, frontiers and
+  checkpoints, but not in every run: some DSP runs skipped judges and red teams because every axis had a number, and
+  reported NOT MEASURED for it. Ablation ran in some runs only; taste, cross-model drafts and `kit.py ci` were never
+  exercised.
+
+**Cost.** v2 is slower: about 3 to 23 minutes per task, against under a minute without the skill and 1 to 12 minutes
+for v1.9. `SKILL.md` grew from 1,310 to 1,857 words; the detail lives in references it loads only when needed.
+
+Reproduce it: `python bench/run.py prepare <arm> <root>`, run an agent per task with `bench/brief.md`, then
+`python bench/run.py check <root> <arm>` and `python bench/chart.py`.
 
 ## Beyond speed: lenses (v1.9)
 
@@ -138,7 +228,7 @@ final timing. None of the ten reached 1.25x its floor. Specs, candidates and rac
 v1.8 hardens the harness rather than the ten functions (the chart is unchanged). It adds guard-attacking mutant inputs, an
 incumbent-vs-itself noise check, a spec lock, growth and import-cost columns, `--cmd` for any language, and
 `check_report.py` for report numbers that appear in no log. [`tests/test_race.py`](tests/test_race.py) replays four
-real v1.7 race failures: the v1.7 harness caught 0 of 4, v1.8 catches 4 of 4.
+real v1.7 race failures: the v1.7 harness caught 0 of 4 (1 of 4 in a later run, on timing noise), v1.8 catches 4 of 4.
 v1.3 aimed at 100x per function, v1.4 at 1000x on top of that.
 v1.5 ran again with *"speed up everything as much as possible"*, after a separate naive-`fib` run showed
 an import-time table beats the closed-form formula v1.4 used.

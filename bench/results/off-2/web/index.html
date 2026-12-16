@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidepool: Notes. For you.</title>
+<meta name="description" content="Tidepool is a local-first notes app. Works offline, syncs end-to-end encrypted, exports to Markdown. $4 a month after a free 30-day trial.">
+<style>
+:root{--ink:#10303a;--muted:#40606a;--bg:#f4fafb;--tint:#e3f2f6;--line:#c5dde3;--brand:#0b6b82;--brand-d:#08566a;--cta:#ffd35a;--cta-ink:#10303a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:18px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+header{padding:20px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.01em}
+.btn{display:inline-block;background:var(--cta);color:var(--cta-ink);font-weight:700;text-decoration:none;padding:14px 28px;border-radius:10px;border:2px solid var(--cta-ink);font-size:18px;min-height:48px}
+.btn:hover{background:#ffc933}
+.btn.sm{padding:8px 18px;font-size:16px;min-height:44px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.hero{padding:56px 0 72px;background:linear-gradient(180deg,var(--tint),var(--bg))}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+h1{font-size:clamp(44px,8vw,76px);line-height:1.02;margin:0 0 12px;letter-spacing:-.03em;color:var(--brand-d)}
+.tag{font-size:clamp(24px,3.4vw,32px);font-weight:600;margin:0 0 16px}
+.lede{color:var(--muted);margin:0 0 28px;max-width:34em}
+.fine{font-size:15px;color:var(--muted);margin:14px 0 0}
+.art{width:100%;height:auto;border-radius:18px;border:1px solid var(--line);background:#fff}
+section{padding:64px 0}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.15;margin:0 0 28px;letter-spacing:-.02em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px}
+.card h3{margin:0 0 8px;font-size:22px;color:var(--brand-d)}
+.card p{margin:0;color:var(--muted)}
+.plat{display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:16px 0 0;list-style:none}
+.plat li{background:var(--tint);border:1px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:600;font-size:16px}
+#download{background:var(--brand-d);color:#fff;text-align:center;border-radius:24px;padding:56px 24px;margin-bottom:56px}
+#download h2{color:#fff;margin-bottom:12px}
+#download p{margin:0 auto 28px;max-width:30em;color:#e3f2f6}
+.price{font-size:44px;font-weight:700;line-height:1.1;color:#fff;margin:0 0 6px}
+footer{padding:0 0 48px;color:var(--muted);font-size:16px;text-align:center}
+footer a{color:var(--brand-d);font-weight:600}
+@media(max-width:800px){.hero .wrap{grid-template-columns:1fr}.cards{grid-template-columns:1fr}section{padding:44px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo">Tidepool</div><a class="btn sm" href="#download">Get Tidepool</a></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div>
+<h1>Tidepool</h1>
+<p class="tag">Notes. For you.</p>
+<p class="lede">Every note lives on your device first and opens instantly, even on a plane.</p>
+<a class="btn" href="#download">Get Tidepool</a>
+<p class="fine">Free 30-day trial. No card needed to start.</p>
+</div>
+<svg class="art" viewBox="0 0 400 300" role="img" aria-label="your notes, everywhere">
+<rect width="400" height="300" fill="#cfe8ef"/>
+<path d="M0 210c50-24 100 24 200 0s150-24 200 0v90H0z" fill="#a9d4df"/>
+<path d="M0 245c60-20 120 20 200 0s140-20 200 0v55H0z" fill="#0b6b82" opacity=".85"/>
+<rect x="110" y="48" width="180" height="120" rx="12" fill="#fff"/>
+<rect x="130" y="72" width="100" height="10" rx="5" fill="#0b6b82"/>
+<rect x="130" y="96" width="140" height="8" rx="4" fill="#c5dde3"/>
+<rect x="130" y="114" width="120" height="8" rx="4" fill="#c5dde3"/>
+<rect x="130" y="132" width="80" height="8" rx="4" fill="#c5dde3"/>
+<text x="200" y="278" text-anchor="middle" font-size="20" font-weight="600" fill="#fff" font-family="system-ui,Arial,sans-serif">your notes, everywhere</text>
+</svg>
+</div></div>
+
+<section><div class="wrap">
+<h2>Local-first, private, and yours</h2>
+<div class="cards">
+<div class="card"><h3>Offline</h3><p>Tidepool works offline. Every note lives on your device first and opens instantly, even on a plane.</p></div>
+<div class="card"><h3>Private</h3><p>Syncs end-to-end encrypted between your devices. We cannot read your notes.</p></div>
+<div class="card"><h3>Yours</h3><p>Export to Markdown at any time. Runs on Windows, macOS, Linux, iOS and Android.</p>
+<ul class="plat" aria-label="Platforms"><li>Windows</li><li>macOS</li><li>Linux</li><li>iOS</li><li>Android</li></ul></div>
+</div>
+</div></section>
+
+<div class="wrap"><section id="download" aria-labelledby="dl">
+<h2 id="dl">Start your free 30-day trial</h2>
+<p class="price">$4 a month</p>
+<p>after a free 30-day trial. No card needed to start.</p>
+<a class="btn" href="#download">Get Tidepool</a>
+</section></div>
+</main>
+<footer><div class="wrap">Questions? <a href="mailto:hello@tidepool.example">hello@tidepool.example</a></div></footer>
+</body>
+</html>

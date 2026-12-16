@@ -17,6 +17,12 @@ candidate module; a timeout instead of a hang. `--cmd spec.json` races shell com
 Without the script, do the same by hand: same inputs for every candidate, outputs compared to the original's,
 timings alternated, the current code timed twice to see the noise.
 
+## Floor
+
+The floor is the work every route must do: touch each input element once and build the output (a loop that only
+reads every item, `len`, the return). A conversion, setup or table your route chose is that route's cost, not the
+floor: measuring it as the floor makes a slow route look finished.
+
 ## Route cookbook (winners from real runs)
 
 - Bounded input domain: build the answer table at import (fib F(0)..F(999), prime counts to 2^20); store it shifted
@@ -37,4 +43,5 @@ inside one race run, other agents share the machine"; end with the winner per it
 
 ## Non-speed goals
 
-See `references/lenses.md`: lenses, the draft tournament, judge and critic briefs.
+See `references/lenses.md` (lenses, checkers, attack lists) and `references/proof.md` (judges, red team,
+ablation, lucky winners, frontier). Speed runs use proof.md too: re-measure the winner on a fresh seed before a HIT.

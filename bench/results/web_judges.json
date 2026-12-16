@@ -1,0 +1,36 @@
+{
+ "verdict": "B",
+ "orders": {
+  "AB": "B",
+  "BA": "B"
+ },
+ "votes": {
+  "AB": 3,
+  "BA": 3
+ },
+ "note": ""
+}
+{
+ "verdict": "A",
+ "orders": {
+  "AB": "A",
+  "BA": "A"
+ },
+ "votes": {
+  "AB": 3,
+  "BA": 3
+ },
+ "note": ""
+}
+{
+ "verdict": "A",
+ "orders": {
+  "AB": "A",
+  "BA": "A"
+ },
+ "votes": {
+  "AB": 3,
+  "BA": 3
+ },
+ "note": ""
+}

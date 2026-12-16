@@ -1,0 +1,9 @@
+[
+  {"notes": "Meeting 2026-03-04 (Wednesday). Ben will write the release notes by Thursday.",
+   "expected": [{"owner": "Ben", "task": "write the release notes", "due": "2026-03-05"}]},
+  {"notes": "Meeting 2026-03-04 (Wednesday). Someone should fix the flaky test. Zoe already updated the README.",
+   "expected": [{"owner": null, "task": "fix the flaky test", "due": null}]},
+  {"notes": "Meeting 2026-03-04 (Wednesday). Mia and Leo to plan the offsite by March 20.",
+   "expected": [{"owner": "Mia", "task": "plan the offsite", "due": "2026-03-20"},
+                {"owner": "Leo", "task": "plan the offsite", "due": "2026-03-20"}]}
+]

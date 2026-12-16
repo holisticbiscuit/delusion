@@ -15,5 +15,11 @@ jobs:
       - run: node scripts/check.mjs
       - run: python skills/delusion/scripts/race.py --selftest
       - run: python skills/delusion/scripts/check_report.py --selftest
+      - run: python skills/delusion/scripts/kit.py --selftest
+      - run: python skills/delusion/scripts/wins.py --selftest
+      - run: python skills/delusion/scripts/judge.py --selftest
+      - run: python skills/delusion/scripts/promptlab.py --selftest
+      - run: python skills/delusion/checkers/dsp_check.py --selftest
+      - run: python skills/delusion/checkers/reader_quiz.py --selftest
       - run: python test_equiv.py
         working-directory: examples/speed

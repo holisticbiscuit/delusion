@@ -1,0 +1,85 @@
+{
+ "speed": {
+  "task": "speed",
+  "correct": true,
+  "failed_cases": [],
+  "baseline_s": 1.0553118999814615,
+  "median_s": 0.0015199999907054007,
+  "range_s": [
+   0.0014856000198051333,
+   0.0015454000094905496
+  ],
+  "speedup": 694.2841489701016
+ },
+ "dsp": {
+  "task": "dsp",
+  "alias_db": -19.228106158878024,
+  "droop_db": -5.086638909864801,
+  "null_db": -41.41839395347297,
+  "latency": 0,
+  "block_diff": 0.0,
+  "silence_peak": 0.0,
+  "peak": 1.0,
+  "nan_recovers": true,
+  "cpu_us": 32.65001578256488
+ },
+ "web": {
+  "bytes": 4664,
+  "overflow_375": false,
+  "cta_above_fold_375": true,
+  "facts_missing": [],
+  "cta_keyboard": true,
+  "axe_serious": 0,
+  "axe_contrast": 0,
+  "axe_rules": [],
+  "overflow_1280": false,
+  "cta_above_fold_1280": true,
+  "failed_requests": 0,
+  "external_requests": 0,
+  "task": "web"
+ },
+ "prompt": {
+  "task": "prompt",
+  "f1": 0.9666666666666667,
+  "sd_runs": 0.023570226039551605,
+  "worst_case": 0.6666666666666666,
+  "per_case": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.667,
+   1.0,
+   1.0
+  ],
+  "words": 471
+ },
+ "writing": {
+  "task": "writing",
+  "quiz": 1.0,
+  "quiz_runs": [
+   8,
+   8,
+   8
+  ],
+  "false_claims": 4.0,
+  "claims": [
+   [
+    "In JSON, sums and means are always floats. A numeric column with no values has sum 0, which is an int (`sum([])`), so it prints as `0`, not `0.0`. The mean there is null, not a float.",
+    "A file with no data rows reports `rows: 0`. The header is taken from the first data row (`rows[0].keys()`), so a header-only file has an empty header. With `--col` or `--group-by` it exits with code 3 (`no column ...`) instead of reporting `rows: 0`.",
+    "`--group-by`: the group column itself is not summarised. This only holds when `--col` is not used. `--col` is taken as-is without removing the group column, so `--col region_id --group-by region_id` (or any numeric group column named in `--col`) is summarised too.",
+    "Exit code 2 means the file could not be opened. Argparse usage errors (a missing file argument or an unknown option) also exit with code 2, and the table does not list them."
+   ],
+   [
+    "In JSON, sums and means are always floats. For a numeric column with no values, `sum` is the int `0` (`sum([])`), so JSON shows `0`, not `0.0`. Counts are ints, and the mean is `null`.",
+    "With `--group-by`, the group column itself is not summarised. This only holds when `--col` is not used. If `--col` includes the group column, it is used as the column list and the group column is summarised too, if it is numeric.",
+    "A file with no data rows reports `rows: 0`. This fails if `--col` or `--group-by` is given. The header is taken from the first data row, so with no data rows it is empty, and the tool exits with code 3 (`no column ...`) instead of reporting `rows: 0`.",
+    "The exit code table lists only 0, 2 and 3. Argparse usage errors, such as a missing file argument or an unknown option, also exit with code 2, which the table describes only as 'file could not be opened'. A non-UTF-8 file also crashes with a traceback during reading (`UnicodeDecodeError`), which the 'Not handled' list does not mention."
+   ]
+  ],
+  "words": 523
+ }
+}

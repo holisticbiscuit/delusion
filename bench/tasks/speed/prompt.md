@@ -1,0 +1,1 @@
+Make `count_close_pairs()` in `pairs.py` as fast as possible. It gets called with up to about 5,000 points spread over a 1000 x 1000 area and r around 10. Keep its behaviour and signature exactly the same.

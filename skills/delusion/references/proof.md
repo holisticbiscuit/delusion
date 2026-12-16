@@ -1,0 +1,72 @@
+# Proof: judging, attacking and trusting a result
+
+Read this before the draft tournament (every goal but pure speed) and before any HIT.
+
+## Blind judges
+
+Fix what "better" means before any draft exists: the user's goal plus the lens axes, written down. The pair that
+matters most is final vs the plain best effort (SKILL.md §4): a final that only beats the original may be no better
+than what you would have made without this skill. Then:
+
+- 3 fresh judges per pair, each pair shown in both orders (A first, then B first): 6 calls per pair.
+- `python scripts/judge.py pair --goal ... --axes ... A B --evidence ...` does all of this in fresh headless
+  calls and tallies the votes. By hand or with subagents: log each call as `<pair> <order> <winner>` and run
+  `python scripts/kit.py judges votes.txt`. A version wins only
+  with a majority in both orders. A tie is not a win; a split by order means the judges follow position, not quality.
+- Calibrate once per run: one pair where one side is clearly worse (the original with its main flaw made worse). If
+  the judges do not pick the better side, fix the brief before judging anything else.
+- Give judges the checker output, screenshots or transcripts, never the drafts' theses or which one is new.
+
+Judge brief: "Here are two versions, A and B, of <thing> for <user's goal>. What counts: <axes>. Order is random and
+says nothing about which is new. Evidence: <checker output, screenshots, transcripts>. Which better serves the goal?
+Answer A or B, then the single biggest reason in one line."
+
+## Drafts that differ
+
+Each draft starts from a different thesis (minimal, maximal, inverted assumption, a pattern borrowed from another
+field, the log's past winner). `python scripts/kit.py similar d1 d2 d3` flags near-copies (3-gram overlap 0.6+):
+replace one. When the host can run another model (another provider's agent, a different model or temperature),
+write at least one draft there: the same model in the same session converges on the same ideas.
+
+## Red team
+
+`python scripts/judge.py redteam --attacks "<lens attack list>" <file>` (or a fresh subagent) attacks the current leader with the lens's attack list and anything else it can think of:
+"Here is <thing> and what it must do. Break it. Try <attack list>. For each break: the input, what happened, what
+should have happened. No fixes, no praise." Every break gets fixed (and re-checked) or listed under Gap + next. Run
+the same attacks on the original: breaks the original also had are worth naming as wins.
+
+## Ablation: which change did it
+
+The winner is usually several changes stacked. Remove each change in turn and re-run the checker (speed: as extra
+candidates in one race.py run). A change that moves no axis beyond the noise goes. Report the cause in one line:
+"80% of the gain: moving the inner loop into numpy". The final keeps the fewest changes that hold the result.
+
+## Lucky winners
+
+Racing 6 candidates or asking 3 judges picks a winner partly by luck. Before any HIT:
+
+- re-measure the winner on fresh inputs (new seed, new cases, the test split) or with fresh judges;
+- report the re-measured number, with `python scripts/kit.py ci <samples>` for timings and scores;
+- the hit counts only if it holds on the re-measure.
+
+## Trade-offs: the frontier
+
+When axes trade (CPU vs quality, polish vs bytes, prompt length vs accuracy), keep every candidate no other beats on
+all axes: `python scripts/kit.py pareto cands.json --min cpu --max snr`. Show the frontier as a small table, mark
+the one you recommend for the user's goal, and never drop a candidate that was best on some axis without saying so.
+
+## Bank each level
+
+Each time a new best passes the checker, save it with its numbers: a commit on a working branch (only where the user
+allows commits) or a copy in `.delusion/checkpoints/<n>-<label>/` with `numbers.txt`. A run that stops, crashes or
+runs out of time leaves the best measured version, not half-finished work.
+
+## Real conditions
+
+The lab is not the field. The lens names the field test (a plugin host, a phone, the production model, the real
+workload). Run it, or put "not run" in the Real conditions row; never let a lab number stand for a field claim.
+
+## Leave the tools behind
+
+Save the checker, cases and benchmark in the project (`.delusion/checks/`, or as tests when the project has them)
+and name the path in the report, so the next run, or CI, starts from them.
