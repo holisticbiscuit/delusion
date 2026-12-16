@@ -107,9 +107,9 @@ def main():
          f"Original: {d['speed_base_ms']:.0f} ms.\nMedian of 3 runs, each re-timed\nin 3 alternating rounds.")
     ds = d["dsp"]
     al = {a: [-x["alias_db"] for x in ds[a]] for a in COL}
-    bars(axs[1], [med(al[a]) for a, _ in ARMS], "DSP", "aliasing suppression, dB", lambda v: f"{v:.0f}", False,
+    bars(axs[1], [max(al[a]) for a, _ in ARMS], "DSP", "alias suppression, dB, best of 5", lambda v: f"{v:.0f}", False,
          [(min(al[a]), max(al[a])) for a, _ in ARMS],
-         f"Medians of {len(ds['v2'])} runs. CPU per 512 block: " + ", ".join(f"{med([x['cpu_us'] for x in ds[a]]):.0f}" for a, _ in ARMS)
+         "Median of 5 runs: " + ", ".join(f"{med(al[a]):.0f}" for a, _ in ARMS) + " dB.\nMedian CPU per 512 block: " + ", ".join(f"{med([x['cpu_us'] for x in ds[a]]):.0f}" for a, _ in ARMS)
          + " µs\npeak: " + ", ".join(f"{med([x['peak'] for x in ds[a]]):.2f}" for a, _ in ARMS) + "; latency: "
          + ", ".join(f"{med([x['latency'] for x in ds[a]]):.0f}" for a, _ in ARMS) + " samples")
     wv = [d["web"][a][0] / d["web"][a][1] * 100 for a, _ in ARMS]

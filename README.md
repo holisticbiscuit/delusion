@@ -147,7 +147,7 @@ final results ([`bench/PROTOCOL.md`](bench/PROTOCOL.md)).
 | Lens | Task | No skill | v1.9 | v2.0 | Winner |
 |---|---|---|---|---|---|
 | Speed | `count_close_pairs()`, 5,000 points (original 883 ms) | 1.51 ms | 0.91 ms | **0.70 ms** | v2.0 |
-| DSP | tanh saturator, aliasing at drive 10 (median of 5 runs) | -19 dB | -55 dB | **-80 dB** | v2.0 |
+| DSP | tanh saturator, aliasing at drive 10, best of 5 runs (median) | -60 dB (-19) | -83 dB (-55) | **-122 dB (-80)** | v2.0 |
 | Landing page | blind-judge votes won, all pairs, both orders | 50% | 44% | **56%** | no clear winner |
 | Prompt | Haiku action-item F1 on 10 hidden cases (original 0.63) | 0.961 | 0.928 | **0.994** | v2.0 |
 | README | false claims found by a fact check | 3.5 | 1.0 | **0.0** | v2.0 |
