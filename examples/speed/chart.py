@@ -1,4 +1,4 @@
-"""Draws assets/results.png from microbench.py outputs.
+"""Draws assets/results-v<newest>.png from microbench.py outputs.
 Usage: python chart.py   (reads results/v<version>_run*.txt)
 Always compares the first version with a speed example against the newest one found in results/.
 Newest runs come from `microbench.py --ref` on this code, first-version runs from `microbench.py` on that
@@ -73,4 +73,4 @@ past = sum(v >= 1000 for v in now)
 fig.text(0.048, 0.04, f"Median of {len(new_files)} (v{NEW}) and {len(old_files)} (v{OLD}) separate runs, timeit per call, checked against the original code. {past} of {len(names)} past 1000x."
          + (f"\n{NOTE}" if NOTE else ""),
          fontsize=11, color="#666")
-fig.savefig(HERE.parents[1] / "assets" / "results.png", facecolor=BG)
+fig.savefig(HERE.parents[1] / "assets" / f"results-v{NEW}.png", facecolor=BG)  # versioned name: a new URL skips cached old charts
