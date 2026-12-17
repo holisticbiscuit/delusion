@@ -1,0 +1,3 @@
+{"orig": "./sum_naive {input}",
+ "candidates": {"formula": "./sum_fast {input}"},
+ "inputs": ["2000", "20000", "40000"]}

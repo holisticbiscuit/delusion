@@ -102,6 +102,27 @@ Achieved:   140x faster
 Difference: 14x past your goal
 ```
 
+## v2.3: fifty fixes from its own idea run
+
+v2.3 ships all 50 ideas from one `/delusion` talk-only run on this repo, picked by the user.
+
+| | What v2.3 changes |
+|---|---|
+| **Bug fixed** | `wins.py scores` crashed (`StatisticsError`) when a lens had runs without a score. |
+| **Aim that learns** | `wins.py scores` prints an aim line per lens: one order lower, harder, or keep. The target block adds a `Ladder:` (goal, 10x, target) and a `Pre-mortem:`. The report names the top rung hit. |
+| **Run control** | `/delusion plan` (target and `kit.py estimate`, then stop), `/delusion explain`, `/delusion stop` (`kit.py stop`), `kit.py doctor` for setup. The scoreboard prints at least every 5 minutes. |
+| **Honest numbers** | `kit.py lock` and `verify` hash the checker at baseline, and `check_report.py` fails a report whose checker changed. It also flags a `Verdict: HIT` with a skipped step. Banks record the skill version and a machine fingerprint (CPU, cores, OS, Python only), and `kit.py compare` flags numbers that are not comparable. |
+| **Speed** | `race.py` prints the noise first and a mutation score (`WEAK CASES` lines name what the cases miss). `--profile` prints the hot spots, and `--emit-guard` leaves a 2x regression check in the project. An A/A race is in the selftest. Also `kit.py floor` and a C++ `--cmd` example. |
+| **Judges** | Early stop when 4 votes already decide both orders. `judge.py bias` tracks position bias, judges' reasons are logged (`wins.py add --why`), and `--human` makes the user the blind judge. A second model family is added automatically when codex or gemini is on PATH. Every command prints its call and token count, and `kit.py degrade` makes the calibration pair. |
+| **Memory** | `wins.py wall` logs dead routes and `show` lists them. Old wins fade with a 180-day half-life. `export`/`import` share the log with task text removed, and `accepted`/`kinds` track which ideas users pick. |
+| **Reports** | A `Skipped:` line comes first, a `Plain best effort` row sits next to the final, and `kit.py history --html` writes the run page. |
+| **Leaner** | Speed steps moved to `references/race.md` and measuring rules to `references/proof.md`. SKILL.md went from 2014 to 2001 words with all of the above in. |
+| **Tested** | `tests/test_scripts.py` runs every script from an empty home. CI runs on Linux, Windows and macOS. New evals cover tier choice, trigger recall and wrap hosts. The bench gains an `ideas` task, an `effort` arm (no skill, "maximum effort" prompt) and a `gain/$` column. |
+
+Measured: every script's selftest, `tests/test_scripts.py` and `tests/test_race.py` (4/4 replayed failures caught). The
+benchmark was **not** re-run for v2.3, so no behaviour claim is made yet: the new evals, the ideas task and the effort
+arm are built and wait for paid runs.
+
 ## v2.2: make any skill delusional
 
 Put delusion in front of another skill (`/delusion /prototype settings page`) and it drives that skill:

@@ -2,7 +2,14 @@ name: check
 on: [push, pull_request]
 jobs:
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,8 +22,11 @@ jobs:
           python-version: "3.10"
       - run: pip install numpy
       - run: node scripts/check.mjs
-      - run: python skills/delusion/scripts/race.py --selftest
-      - run: python tests/test_race.py  # about 10 minutes
+      - run: python skills/delusion/scripts/race.py --selftest  # about 3 minutes
+        if: matrix.os == 'ubuntu-latest'
+      - run: python tests/test_race.py  # slow
+        if: matrix.os == 'ubuntu-latest'
+      - run: python tests/test_scripts.py
       - run: python bench/run.py --selftest
       - run: python bench/tasks/wrap/check.py --selftest
       - run: python skills/delusion/scripts/check_report.py --selftest

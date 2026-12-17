@@ -48,6 +48,13 @@ Five tasks, one per lens, each with a hidden checker the agents never see (`task
    A release that fails the gate does not ship. CI runs the gate's selftest; the agent runs themselves stay local
    (CI has no model CLI).
 
+12. Arm `effort` (no skill): the brief starts with "Use maximum effort; think harder; aim for the best possible result."
+   instead of "Do this task as well as you can." Run it as `python bench/run.py quick effort <root>` (no `--skill`);
+   `effort-<n>` names repeat runs. It answers whether the skill beats a plain effort prompt.
+13. Task `ideas` (talk-only lens): 20 ideas for the small project in `tasks/ideas/start/`, scored by `check.py` on the
+   lenses.md rubric (concrete, testable, new, not vague; count must be 20); main number `score`, higher wins. The
+   `quick` and `table` output adds `gain/$` = (score - off score) / USD cost, `n/a` when either is missing.
+
 ## What counts as a win (fixed before step 6's results; unchanged for step 7)
 
 - Speed: median ms per call over the 3 runs of an arm, each run timed in 3 alternating rounds. Lower wins.

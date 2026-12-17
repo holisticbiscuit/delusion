@@ -115,6 +115,11 @@ depth). A win that doubles size for under 10% gain on the main axis loses.
 - Find the gap: the rubric's failing items; the part of the ask with the fewest ideas.
 - Attack: an idea the project already does, vague verbs ("improve", "enhance"), ideas that conflict with a stated
   rule or with each other, ideas nobody could test.
-- Real conditions: the user picks; the share of ideas accepted as written is the field number.
+- Each idea also gets a cost (S, M, L) and an order (what must come first). End the list numbered and grouped by
+  part of the ask, with "reply with the numbers you want".
+- Earlier rounds on the same project: `kit.py similar <list> --archive $DELUSION_HOME/ideas` flags repeats; after
+  the user picks, `kit.py archive <list>` keeps it for the next round.
+- Real conditions: the user picks; the share of ideas accepted as written is the field number. Log it per kind:
+  `wins.py accepted --lens ideas --task "<t>" --kinds "bug:3/4,feature:5/20"`; `wins.py kinds` shows which kinds land.
 - Reference: the best list, plan or advice that exists for the same question (the repo's issues, a public roadmap).
 - Reframes: fewer ideas, each built out; a plan with order and cost instead of a list; one prototype instead of talk.

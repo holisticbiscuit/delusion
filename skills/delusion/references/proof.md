@@ -44,12 +44,16 @@ Fix what "better" means before any draft exists: the user's goal plus the lens a
 matters most is final vs the plain best effort (step 1 above): a final that only beats the original may be no better
 than what you would have made without this skill. Then:
 
-- 3 fresh judges per pair, each pair shown in both orders (A first, then B first): 6 calls per pair.
+- 3 fresh judges per pair, each pair shown in both orders (A first, then B first): 6 calls per pair. `judge.py`
+  stops after 4 when those already make a majority in both orders, and logs each judge's reason (pass the top one
+  to `wins.py add --why`). `judge.py bias --votes votes.txt` warns when a runner keeps picking the version shown
+  first. Taste lenses: `judge.py pair --human` puts the user in the judge's seat, blind, both orders.
 - `python scripts/judge.py pair --goal ... --axes ... A B --evidence ...` does all of this in fresh headless
   calls and tallies the votes. By hand or with subagents: log each call as `<pair> <order> <winner>` and run
   `python scripts/kit.py judges votes.txt`. A version wins only
   with a majority in both orders. A tie is not a win; a split by order means the judges follow position, not quality.
-- Calibrate once per run: one pair where one side is clearly worse (the original with its main flaw made worse). If
+- Calibrate once per run: one pair where one side is clearly worse (`kit.py degrade <file> --out worse.md`, or the
+  original with its main flaw made worse). If
   the judges do not pick the better side, fix the brief before judging anything else.
 - Give judges the checker output, screenshots or transcripts, never the drafts' theses or which one is new.
 - Two model families: when another model's CLI is on PATH, pass it as `--runner2`; half the judges come from each.
@@ -59,6 +63,19 @@ than what you would have made without this skill. Then:
 Judge brief: "Here are two versions, A and B, of <thing> for <user's goal>. What counts: <axes>. Order is random and
 says nothing about which is new. Evidence: <checker output, screenshots, transcripts>. Which better serves the goal?
 Answer A or B, then the single biggest reason in one line."
+
+## Measuring
+
+Every lens, speed included. Measure right, once:
+- Fix input, method and correctness check before the baseline; never change them after.
+- Measure over the whole operating range the task names (sizes, levels,
+  settings, frequencies); the main number is the worst point, not a typical one.
+- Untested behaviour you change? Pin its output (value and type) first.
+- Smoke-run on a tiny input; baseline over ~30 s: say so. Check big inputs
+  against a fast reference, not the slow code.
+- 3 separate invocations in one command; median and range. Hit only if the
+  median hits. Every printed number comes from the code printing it.
+
 
 ## Drafts that differ
 

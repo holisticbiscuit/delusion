@@ -1,0 +1,82 @@
+[
+ {
+  "prompt": "make slugify() in util.py faster",
+  "tier": "quick"
+ },
+ {
+  "prompt": "tighten the regex in one helper script, nothing else uses it",
+  "tier": "quick"
+ },
+ {
+  "prompt": "speed up the throwaway benchmark loop in scratch.py",
+  "tier": "quick"
+ },
+ {
+  "prompt": "make my local notes.txt formatter script cleaner",
+  "tier": "quick"
+ },
+ {
+  "prompt": "rewrite the one-file CLI tool tally.py to be 10x faster, only I use it",
+  "tier": "quick"
+ },
+ {
+  "prompt": "make the fizzbuzz demo in demo.py as fast as possible",
+  "tier": "quick"
+ },
+ {
+  "prompt": "make the sort in my personal dotfiles script faster",
+  "tier": "quick"
+ },
+ {
+  "prompt": "make the CSV export module of this app 100x faster",
+  "tier": "standard"
+ },
+ {
+  "prompt": "make the checkout page of our web app the best it can be",
+  "tier": "standard"
+ },
+ {
+  "prompt": "speed up the image resize pipeline used by three services in this repo",
+  "tier": "standard"
+ },
+ {
+  "prompt": "rewrite the settings screen and its callers to be world-class",
+  "tier": "standard"
+ },
+ {
+  "prompt": "make the search feature in our internal tool 100x faster",
+  "tier": "standard"
+ },
+ {
+  "prompt": "improve the onboarding flow module across its four components",
+  "tier": "standard"
+ },
+ {
+  "prompt": "make the report generator and its three callers much faster",
+  "tier": "standard"
+ },
+ {
+  "prompt": "make parse() in our published library as fast as possible before the 2.0 release; 4000 projects depend on it",
+  "tier": "max"
+ },
+ {
+  "prompt": "max effort: speed up the public REST API response format used by all customers",
+  "tier": "max"
+ },
+ {
+  "prompt": "1000x the file format reader in our SDK, third parties read these files",
+  "tier": "max"
+ },
+ {
+  "prompt": "world-class rewrite of the plugin binary format; hard to undo once released",
+  "tier": "max"
+ },
+ {
+  "prompt": "make the public Python API of our PyPI package the fastest it can be before the release",
+  "tier": "max"
+ },
+ {
+  "prompt": "go max on the wire protocol that every client of our service speaks",
+  "tier": "max"
+ }
+]

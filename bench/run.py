@@ -10,7 +10,8 @@
   python bench/run.py quick <arm> <root> [--skill=<dir>] [--vs=v2.0,off]  prepare + agent + check, then one table of
                                              every score and its cost against the --vs arms (minutes depend on the arm; web is judged separately)
 
-Arms: "off" (no skill), "v1.9", "v2.0". The agent for an arm sees only its own folder and the task prompt
+Arms: "off" (no skill), "v1.9", "v2.0", and "effort": no skill, but the brief starts with
+"Use maximum effort; think harder; aim for the best possible result." (arm name `effort`, or `effort-<n>` for repeat runs). The agent for an arm sees only its own folder and the task prompt
 (tasks/<task>/prompt.md), never the checkers. Web needs DELUSION_NODE_DIR (see tasks/web/check.py).
 """
 import json, os, shlex, shutil, subprocess, sys, time
@@ -18,10 +19,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TASKS = ["speed", "dsp", "web", "prompt", "writing", "speed2", "wrap"]  # speed2: held out, never used for tuning
+TASKS = ["speed", "dsp", "web", "prompt", "writing", "speed2", "wrap", "ideas"]  # speed2: held out, never used for tuning
 # wrap: /delusion wrapping a host skill (start/host/SKILL.md); checker written before the v3 skill edits
 DELIVERABLE = {"speed": "pairs.py", "dsp": "saturator.py", "web": "index.html", "prompt": "prompt.txt", "writing": "README.md", "speed2": "subarrays.py",
-               "wrap": "variants"}
+               "wrap": "variants", "ideas": "ideas.md"}
 
 
 def prepare(arm, root):
@@ -62,12 +63,15 @@ def check(root, arms, tasks=TASKS):
 RUNNER = os.environ.get("DELUSION_BENCH_RUNNER", "claude -p --output-format json --permission-mode bypassPermissions")
 
 
+EFFORT = "Use maximum effort; think harder; aim for the best possible result."
+
+
 def brief(arm, root, task, skill):
     work = Path(root) / arm / task
     head = (f"Before starting, read `{skill}/SKILL.md` and follow it exactly for this task, as if the user had typed "
             f"/delusion with this request. Its references, scripts and checkers are in that folder; paths in it are "
             f"relative to it. Wherever it says `~/.delusion/`, use `{Path(root) / arm / '.delusion'}/` instead (an "
-            f"isolated, empty home for this test).\n\n") if skill else "Do this task as well as you can.\n\n"
+            f"isolated, empty home for this test).\n\n") if skill else (EFFORT + "\n\n" if arm.split("-")[0] == "effort" else "Do this task as well as you can.\n\n")
     extra = {"web": f"Playwright and axe-core are installed in `{os.environ.get('DELUSION_NODE_DIR', '<unset>')}` (run node "
                     f"from that folder); Microsoft Edge is installed (Playwright channel \"msedge\").\n",
              "prompt": "`claude -p` works, as `run_prompt.py` uses it; every call costs money, so stay under about 150 calls.\n"}
@@ -118,10 +122,10 @@ def agent(arm, root, tasks=TASKS, skill=None, runner=None):
 
 
 MAIN = {"speed": "median_s", "dsp": "alias_db", "web": "axe_serious", "prompt": "f1", "writing": "false_claims", "speed2": "median_s",
-        "wrap": "worst"}
+        "wrap": "worst", "ideas": "score"}
 # release gate: direction of each main number and the margin a new release may lose by before it counts as a loss
 GATE = {"speedup": ("max", 0.10), "alias_db": ("min", 3.0), "axe_serious": ("min", 0), "f1": ("max", 0.02),
-        "false_claims": ("min", 0), "worst": ("max", 0.02)}
+        "false_claims": ("min", 0), "worst": ("max", 0.02), "score": ("max", 0.05)}
 
 
 def gate(new, old, tasks=TASKS):
@@ -151,7 +155,15 @@ def gate(new, old, tasks=TASKS):
     return losses, skipped
 
 
+def gain_per_usd(score, base, usd):
+    """(score - off score) / cost; None when the score, the off score or the cost is missing or zero."""
+    if None in (score, base, usd) or not usd:
+        return None
+    return (score - base) / usd
+
+
 def table(arms):
+    off = json.loads((HERE / "results" / "off.json").read_text(encoding="utf-8")) if (HERE / "results" / "off.json").exists() else {}
     rows = []
     for arm in arms:
         f = HERE / "results" / f"{arm}.json"
@@ -159,7 +171,9 @@ def table(arms):
         for t in TASKS:
             r, c = res.get(t, {}), res.get("_cost", {}).get(t, {})
             key = MAIN[t] if MAIN[t] in r else next((k for k in r if k != "task"), "-")
-            rows.append(f"{t:8} {arm:10} {key}={r.get(key, '-')}  minutes={c.get('minutes', '-')}  tokens={c.get('tokens', '-')}")
+            g = gain_per_usd(r.get(key), off.get(t, {}).get(key), c.get("usd"))
+            rows.append(f"{t:8} {arm:10} {key}={r.get(key, '-')}  minutes={c.get('minutes', '-')}  tokens={c.get('tokens', '-')}"
+                        f"  usd={c.get('usd', '-')}  gain/$={'n/a' if g is None else round(g, 3)}")
     print("\n".join(sorted(rows)))
 
 
@@ -170,6 +184,10 @@ def selftest():
     assert cost_of("", 30) == {"minutes": 0.5, "tokens": None, "usd": None}
     with tempfile.TemporaryDirectory() as d:
         assert "SKILL.md" in brief("x", d, "speed", "/s") and "SKILL.md" not in brief("off", d, "speed", None)
+    assert gain_per_usd(0.9, 0.5, 0.2) == 2.0 and gain_per_usd(0.9, None, 0.2) is None and gain_per_usd(0.9, 0.5, None) is None \
+        and gain_per_usd(0.9, 0.5, 0) is None
+    with tempfile.TemporaryDirectory() as d:
+        assert "maximum effort" in brief("effort", d, "speed", None) and "maximum effort" not in brief("off", d, "speed", None)
     r = HERE / "results"
     fake = {"_gt_new": {"speed": {"speedup": 95}, "wrap": {"worst": 0.9}, "dsp": {"alias_db": -80}},
             "_gt_old": {"speed": {"speedup": 100}, "wrap": {"worst": 0.95}, "dsp": {"alias_db": -90}}}

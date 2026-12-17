@@ -30,10 +30,11 @@ if (existsSync(skillPath)) {
   need(/3 attempts in a row/.test(s), 'stop rule count missing')
   for (const k of ['Lens:', 'Reference:', 'Tier:', 'Reading:', 'Guards:', 'Budget:', '| Guard |', '| Steps |', '| Frontier |',
     '| Cause |', '| Real conditions |', 'wins.py', 'judge.py', 'kit.py bank', 'Red team', 'Ablate', 'bank it', 'a tie is not a win',
-    'references/wrap.md', 'Host:', '| Worse |', '| Host |', 'Score:', 'kit.py state', 'judge.py user', '--runner2'])
+    'references/wrap.md', 'Host:', '| Worse |', '| Host |', 'Score:', 'kit.py state', 'judge.py user', '--runner2',
+    'kit.py doctor', 'kit.py lock', 'Ladder:', 'Pre-mortem:', '/delusion stop', '/delusion plan', 'Skipped:', '| Plain best effort |'])
     need(s.includes(k), `v2 element "${k}" missing`)
   const proof = readFileSync('skills/delusion/references/proof.md', 'utf8')
-  for (const k of ['plain best effort', 'judge.py pair', 'judge.py redteam', 'judge.py critic', 'Ablate', 'wins.py taste'])
+  for (const k of ['plain best effort', 'judge.py pair', 'judge.py redteam', 'judge.py critic', 'Ablate', 'wins.py taste', 'kit.py degrade', '## Measuring'])
     need(proof.includes(k), `proof.md tournament step "${k}" missing`)
   // a stale install shows in the target block: the version there must match the release
   need(s.includes(`Skill:     delusion ${plugin?.version}`), `SKILL.md target block must say "delusion ${plugin?.version}"`)

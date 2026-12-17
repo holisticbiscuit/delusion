@@ -1,0 +1,1 @@
+`todo.py` is a small command-line to-do list tool in this folder (see `README.md`). Write `ideas.md`: exactly 20 numbered ideas for making it better. Talk only: do not change `todo.py` or `README.md`. Each idea must say what changes and where, and how to prove it helped.

@@ -9,7 +9,9 @@ Find the host: match the name exactly against the installed skills. Two match (e
 
 ## 1. Read the host's contract
 
-Read the host's SKILL.md (and the references it says to read first). List its knobs:
+Read the host's SKILL.md (and the references it says to read first). Cache: `$DELUSION_HOME/hosts/<host>.md` holds
+the knobs from the last wrap with the host's version and a hash of its SKILL.md; same hash, reuse them; different
+(the host was updated), read it again and note `host changed` in the Host line. List its knobs:
 
 - counts: how many variants, drafts, options, tests, rounds it makes;
 - its quality bar: what it calls good enough;
