@@ -123,15 +123,29 @@ No default answers: every structural choice (algorithm, data layout, filter
 type, framework, page structure) is a candidate you race against this task's
 own requirements, never a habit or a house preference.
 
-Measure right, once (`references/proof.md` Measuring; read it before the
-baseline): method fixed first, the worst point of the operating range, 3 runs,
-median and range, every printed number printed by code.
+Measure right, once:
+- Fix input, method and correctness check before the baseline; never change them after.
+- Measure over the whole operating range the task names (sizes, levels,
+  settings, frequencies); the main number is the worst point, not a typical one.
+- Untested behaviour you change? Pin its output (value and type) first.
+- Smoke-run on a tiny input; baseline over ~30 s: say so. Check big inputs
+  against a fast reference, not the slow code.
+- 3 separate invocations in one command; median and range. Hit only if the
+  median hits. Every printed number comes from the code printing it.
 
-Speed: the route tournament only; no drafts, judges or critic. Steps in
-`references/race.md` (floor first, 3+ route kinds, race, stack levers until within
-1.25x of the floor); `scripts/race.py`, `--selftest` first, `--profile` for the hot
-spots, `--cmd` for other languages. race.py's mutants and mutation score are its red
-team. Leave the winner's `--emit-guard` regression check in the project.
+Speed: the route tournament only; no drafts, judges or critic
+(`references/race.md`; `scripts/race.py`, `--selftest` first, `--cmd` for
+other languages, `--profile` for hot spots). race.py's mutants and mutation score
+are its red team; leave its `--emit-guard` check in the project.
+1. Floor first: work every route must do (touch each input once, build the
+   output), never a cost your route chose (a list-to-array conversion is a
+   route's cost, not the floor). Ceiling = baseline ÷ floor.
+2. 3+ candidates of different kinds, highest ceiling first: remove the work,
+   complexity class, loops in C, data layout, tuning.
+3. Race them and the incumbent: edge, random and mutated inputs must match;
+   a win must beat the noise. Read the winner before adopting it.
+4. Over 1.25x the floor: stack levers and race again.
+5. No tables sized to the benchmark, no caching on arguments.
 
 Every other goal: the draft tournament, 8 steps in `references/proof.md`
 (read it before any draft): references and the plain best effort, 3+ drafts,

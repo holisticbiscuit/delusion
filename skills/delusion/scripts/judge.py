@@ -24,8 +24,8 @@ orders, and if the two verdicts differ the pair is a tie.
   `WARN position bias` for a runner with more than 60% first-shown picks over >= 10 votes.
   --human: you are the judge. Prints the files as X and Y (order random, both orders asked, 2 prompts), asks
   `X or Y? `, records the votes like a model's. No runner is called.
-  --runner2 missing and no --one-family: a `codex` or `gemini` on PATH becomes the second family automatically
-  (codex exec -, gemini -p), announced on stderr. --one-family skips that.
+  --runner2 missing and no --one-family: `codex` on PATH becomes the second family automatically (codex exec, read-only
+  sandbox), announced on stderr; if it gives no valid votes, family 1 stands alone with a warning. --one-family skips it.
   Every command ends with `judge calls: <n>, ~<tokens> tokens (chars/4 estimate)` on stderr; pair results carry
   `tokens_est`.
 """
@@ -57,8 +57,9 @@ _lock = threading.Lock()
 
 
 def auto_runner2(which=shutil.which):
-    """A second model family already installed: the first of codex, gemini found on PATH, else ''."""
-    return next((cmd for exe, cmd in (("codex", "codex exec -"), ("gemini", "gemini -p")) if which(exe)), "")
+    """A second model family already installed: codex on PATH (the only CLI verified headless here), else ''.
+    Others (gemini, ...): pass --runner2 yourself."""
+    return "codex exec --skip-git-repo-check --sandbox read-only -" if which("codex") else ""
 
 
 def call(runner, prompt, dirs, files=()):
@@ -75,10 +76,11 @@ def _call(runner, prompt, dirs, files=()):
     else:
         cmd = shlex.split(runner)
         prompt += ("\n\nThe files' contents:\n" + inline(files)) if files else ""
+    cmd[0] = shutil.which(cmd[0]) or cmd[0]  # Windows: npm CLIs are codex.cmd, which a bare name does not run
     try:
         return subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8", errors="replace",
                               timeout=600).stdout
-    except subprocess.TimeoutExpired:
+    except (subprocess.TimeoutExpired, OSError):  # a runner that hangs or does not start abstains
         return ""
 
 
@@ -177,12 +179,16 @@ def bias(votes):
     return "\n".join(out)
 
 
-def pair2(a, b, goal, axes, evidence, name, n, votes, runner, runner2, human=False):
-    """Two model families: each judges both orders; a split between the families is a tie."""
+def pair2(a, b, goal, axes, evidence, name, n, votes, runner, runner2, human=False, auto=False):
+    """Two model families: each judges both orders; a split between the families is a tie.
+    auto: runner2 was found on PATH, not asked for; if it gives no valid votes, family 1 stands alone (warned)."""
     r1 = pair(a, b, goal, axes, evidence, name, n, votes, runner, human)
     if not runner2 or human:
         return r1
     r2 = pair(a, b, goal, axes, evidence, name + "@2", n, votes, runner2)
+    if auto and r2["verdict"] == "no verdict":
+        print(f"WARN runner2 {runner2!r} (auto) gave no valid votes: one family only", file=sys.stderr)
+        return {**r1, "note": "auto runner2 failed: one family only"}
     agree = r1["verdict"] == r2["verdict"]
     return {"verdict": r1["verdict"] if agree and r1["verdict"] in ("A", "B") else "tie" if r1["verdict"] in ("A", "B")
             or r2["verdict"] in ("A", "B") else r1["verdict"], "agree": agree, "family1": r1, "family2": r2}
@@ -264,8 +270,12 @@ def selftest():
             builtins.input = real
         assert v["verdict"] == "A" and v["calls"] == 2 and len(Path(d, "hu.txt").read_text().splitlines()) == 2, v
         # second family auto-detect, with a fake PATH lookup
-        assert auto_runner2({"gemini": 1}.get) == "gemini -p" and auto_runner2({"codex": 1, "gemini": 1}.get) == "codex exec -"
+        assert auto_runner2({"gemini": 1}.get) == "" and auto_runner2({"codex": 1}.get).startswith("codex exec")
         assert auto_runner2({}.get) == ""
+        lossy2 = f"{py} -c \"print('')\""
+        assert pair2(str(g), str(bd), "goal", "axes", [], "a1", 1, str(Path(d, "a.txt")), fake, lossy2, auto=True)["verdict"] == "A"
+        assert pair2(str(g), str(bd), "goal", "axes", [], "a2", 1, str(Path(d, "a.txt")), fake, lossy2)["verdict"] == "tie"
+        assert _call("no-such-cli-xyz", "hi", []) == ""  # a runner that does not start abstains, no crash
         assert STATS["calls"] > 0 and STATS["tokens"] > 0
     print("selftest ok")
 
@@ -290,12 +300,13 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if a.cmd == "pair":
         import json
-        if not a.runner2 and not a.one_family and not a.human:
+        auto = not a.runner2 and not a.one_family and not a.human
+        if auto:
             a.runner2 = auto_runner2()
             if a.runner2:
                 print(f"runner2: {a.runner2} (auto; --one-family to skip)", file=sys.stderr)
         print(json.dumps(pair2(a.paths[0], a.paths[1], a.goal, a.axes, a.evidence, a.name, a.judges, a.votes, a.runner,
-                               a.runner2, a.human), indent=1))
+                               a.runner2, a.human, auto=bool(auto and a.runner2)), indent=1))
     else:
         print(single(a.cmd, a.paths[0], a.goal, a.evidence, a.attacks, a.runner, a.persona))
     print(f"judge calls: {STATS['calls']}, ~{STATS['tokens']} tokens (chars/4 estimate)", file=sys.stderr)

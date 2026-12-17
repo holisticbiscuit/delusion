@@ -64,19 +64,6 @@ Judge brief: "Here are two versions, A and B, of <thing> for <user's goal>. What
 says nothing about which is new. Evidence: <checker output, screenshots, transcripts>. Which better serves the goal?
 Answer A or B, then the single biggest reason in one line."
 
-## Measuring
-
-Every lens, speed included. Measure right, once:
-- Fix input, method and correctness check before the baseline; never change them after.
-- Measure over the whole operating range the task names (sizes, levels,
-  settings, frequencies); the main number is the worst point, not a typical one.
-- Untested behaviour you change? Pin its output (value and type) first.
-- Smoke-run on a tiny input; baseline over ~30 s: say so. Check big inputs
-  against a fast reference, not the slow code.
-- 3 separate invocations in one command; median and range. Hit only if the
-  median hits. Every printed number comes from the code printing it.
-
-
 ## Drafts that differ
 
 Each draft starts from a different thesis (minimal, maximal, inverted assumption, a pattern borrowed from another

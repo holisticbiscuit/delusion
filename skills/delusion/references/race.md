@@ -1,19 +1,6 @@
 # Route tournament: details
 
-Read this on speed tasks and tournament runs only. A speed-only run needs this file, SKILL.md §1-§3 and §7, and
-proof.md Measuring and Lucky winners; skip the draft tournament.
-
-## Steps
-
-1. Floor first: work every route must do (touch each input once, build the
-   output), never a cost your route chose (a list-to-array conversion is a
-   route's cost, not the floor). Ceiling = baseline ÷ floor.
-2. 3+ candidates of different kinds, highest ceiling first: remove the work,
-   complexity class, loops in C, data layout, tuning.
-3. Race them and the incumbent: edge, random and mutated inputs must match;
-   a win must beat the noise. Read the winner before adopting it.
-4. Over 1.25x the floor: stack levers and race again.
-5. No tables sized to the benchmark, no caching on arguments.
+Read this on speed tasks and tournament runs only. Steps: SKILL.md §4 Speed.
 
 Before step 1: `python scripts/race.py spec.py --profile` prints the top 3 hot spots, and `python scripts/kit.py
 floor <input bytes>` gives a memory-bandwidth floor to sanity-check FLOOR. After adoption: `--emit-guard

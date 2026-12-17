@@ -29,6 +29,7 @@ jobs:
       - run: python tests/test_scripts.py
       - run: python bench/run.py --selftest
       - run: python bench/tasks/wrap/check.py --selftest
+      - run: python bench/tasks/ideas/check.py --selftest
       - run: python skills/delusion/scripts/check_report.py --selftest
       - run: python skills/delusion/scripts/kit.py --selftest
       - run: python skills/delusion/scripts/wins.py --selftest

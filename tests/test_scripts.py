@@ -54,6 +54,21 @@ def t_false_hit(c, h):
     w(c, "rep.txt", "| Steps | a: done; b: skipped |\nVerdict: HIT\n")
     w(c, "log.txt", "x\n")
     run("check_report.py", ["rep.txt", "log.txt"], c, h, want=(1,))
+def t_lock_end_to_end(c, h):  # kit.py lock and check_report.py must agree on paths and hashes
+    w(c, "chk.py", "print(1)\n")
+    w(c, "rep.txt", "| Steps | a: done |\nVerdict: MISSED (x)\n")
+    w(c, "log.txt", "x\n")
+    run("kit.py", ["lock", "chk.py"], c, h)
+    run("kit.py", ["verify"], c, h)
+    r = run("check_report.py", ["rep.txt", "log.txt"], c, h)
+    assert "CHECKER CHANGED" not in r.stdout, r.stdout
+    with open(os.path.join(c, "chk.py"), "w", encoding="utf-8", newline="") as f:
+        f.write("print(1)\r\n")  # line endings only: not a change
+    run("check_report.py", ["rep.txt", "log.txt"], c, h)
+    w(c, "chk.py", "print(2)\n")
+    r = run("check_report.py", ["rep.txt", "log.txt"], c, h, want=(1,))
+    assert "CHECKER CHANGED" in r.stdout, r.stdout
+    run("kit.py", ["verify"], c, h, want=(1,))
 def t_bias(c, h):
     w(c, "v.txt", "p AB A\np BA A\n")
     run("judge.py", ["bias", "--votes", "v.txt"], c, h)
